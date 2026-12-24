@@ -1420,7 +1420,7 @@ async function interact(){
 }
 async function kistCheck(){ // één keer een melding zodra je genoeg beques hebt (na de Lucifer-keuze)
   if(!S.goalPct||S.flags.kist_melding||S.b<goal())return;setFlag('kist_melding');sendPos();
-  await questBanner('Je hebt voldoende beques behaald. Maar een echte Graff maakt het spel af.','kist');questHud()}
+  await questBanner('Je hebt voldoende beques behaald. Maar een echte Graff maakt het spel af (<- gedicht).','kist');questHud()}
 const EXAMS=()=>PEOPLE.filter(p=>p.examine);
 const exCount=()=>{const L=EXAMS();return [L.filter(p=>S.flags['ex_'+p.id]).length,L.length]};
 function exCheck(){if(!S.flags.lielie_quest||S.flags.lielie_alles)return;const [k,n]=exCount();if(k>=n){setFlag('lielie_alles');S.quest='Ga terug naar Lielie';questHud();sendPos()}else questHud()}
