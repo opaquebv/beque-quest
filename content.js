@@ -37,7 +37,7 @@ const PEOPLE = [
     {if:['loki_start'], do:['Mrrauw.','* Loki wijst met zijn hele lijf richting de winkel.']},
     {do:['Miauw.','* De diva heeft honger en wil snoepjes.',{set:'loki_start'},{quest:'Ga naar de winkel en haal snoepjes voor Loki', type:'new'}]},
   ]},
-  {id:'urinoir', name:'', kind:'urinoir', map:'thuis', x:0, y:6, talk:[{do:['* Eindelijk een urinoir thuis. Testosterongehalte van huis: +3']}]},
+  {id:'urinoir', name:'', examine:true, kind:'urinoir', map:'thuis', x:0, y:6, talk:[{do:['* Eindelijk een urinoir thuis. Testosterongehalte van huis: +3']}]},
   /* Loki-quest: portemonnee vergeten, deur dicht, reservesleutel bij Myrthe. */
   {id:'portemonnee', name:'', kind:'wallet', map:'thuis', x:4, y:4, when:['loki_geen_geld','!portemonnee'], talk:[
     {do:['* Daar ligt je portemonnee. Gewoon op tafel.','> Natuurlijk.',{set:'portemonnee'},{quest:'Ga terug naar de winkel en koop snoepjes voor Loki', type:'update'}]},
@@ -262,17 +262,27 @@ const PEOPLE = [
       {quest:'Ga naar Zeger bij Bart & Myrthe om hem zijn ullie naam te vertellen', type:'update'}]},
     {do:['Pommetje poik!']},
   ]},
-  {id:'auto', name:'', kind:'spot', at:[[5,5],[6,5]], talk:[{do:['> Wat een ambachtelijke oprit.']}]},   // rode auto op de oprit bij Martijns huis
+  /* Lielie: arm op pootjes. Quest: vind alle examines (alles met examine:true telt mee; engine houdt de teller bij). */
+  {id:'lielie', name:'Lielie', kind:'arm', x:9, y:12, dir:'down', talk:[
+    {if:['lielie_klaar'], do:['Joris is trots op je. Je hebt echt alles gelezen.']},
+    {if:['lielie_alles'], do:['> Ik heb alles gevonden!','Echt alles? Ook de kleine tekstjes?','> Ja, alles.','Joris zal blij zijn.',
+      {set:'lielie_klaar'},{quest:'Alle examines gevonden!', type:'done'},{beques:6, label:'Alle examines gevonden'}]},
+    {if:['lielie_quest'], do:['Je bent nog niet klaar. Joris heeft hier veel moeite in gestopt.']},
+    {do:['Joris heeft hier veel moeite in gestopt.','Je moet wel alle tekstjes lezen.','* Vind alle dingen die je kunt bekijken.',
+      {set:'lielie_quest'},{quest:'Vind alle examines', type:'new'}]},
+  ]},
+  {id:'stolie', name:'Stolie', kind:'arm', dir:'left', examine:true, x:8, y:12, talk:[{do:['* Is Stolie nou links of rechts?']}]},   // gespiegelde Lielie
+  {id:'auto', name:'', examine:true, kind:'spot', at:[[5,5],[6,5]], talk:[{do:['> Wat een ambachtelijke oprit.']}]},   // rode auto op de oprit bij Martijns huis
   // Kelder van Joris: dingen die je kunt bekijken (kind:'spot' = onzichtbaar, at = tegels)
-  {id:'wb_jeugd', name:'', kind:'spot', map:'kelder', at:[[1,4],[2,4],[3,4]], talk:[
+  {id:'wb_jeugd', name:'', examine:true, kind:'spot', map:'kelder', at:[[1,4],[2,4],[3,4]], talk:[
     {do:["* Hier hangen al je jeugdfoto's. Weird."]}]},
-  {id:'wb_collage', name:'', kind:'spot', map:'kelder', at:[[10,4],[11,4],[12,4]], talk:[
+  {id:'wb_collage', name:'', examine:true, kind:'spot', map:'kelder', at:[[10,4],[11,4],[12,4]], talk:[
     {do:['* Alles wat je vroeger leuk vond is hier amateuristisch in een collage geplakt.','* Zelfs je Runescape account.']}]},
-  {id:'pc_data', name:'', kind:'spot', map:'kelder', at:[[1,2],[2,2],[12,6],[13,6],[1,7],[2,7]], talk:[
+  {id:'pc_data', name:'', examine:true, kind:'spot', map:'kelder', at:[[1,2],[2,2],[12,6],[13,6],[1,7],[2,7]], talk:[
     {do:['* Iemand is hier aan het barrowen met een Halloween Mask op.','* Het mask komt je bekend voor...']}]},
-  {id:'doc_dagboek', name:'', kind:'spot', map:'kelder', at:[[8,2],[6,4],[1,6],[2,8]], talk:[
+  {id:'doc_dagboek', name:'', examine:true, kind:'spot', map:'kelder', at:[[8,2],[6,4],[1,6],[2,8]], talk:[
     {do:['* Hier liggen oude genante dagboekaantekeningen. Je slaat een pagina open.','* "Joris alleen beuken en kinnen."','* Wat zou dit betekenen?']}]},
-  {id:'doc_pokemon', name:'', kind:'spot', map:'kelder', at:[[9,8],[12,8],[13,8],[13,7]], talk:[
+  {id:'doc_pokemon', name:'', examine:true, kind:'spot', map:'kelder', at:[[9,8],[12,8],[13,8],[13,7]], talk:[
     {do:['* Hier liggen je pokemonkaarten. Je herkent ze meteen.','* Zie je wel!']}]},
 ];
 

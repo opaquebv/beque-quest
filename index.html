@@ -512,6 +512,9 @@ const GUIDES=[
   {id:'portemonnee',if:['loki_deur_open','!portemonnee']},
   {id:'winkel',if:['portemonnee','!snoepjes']},
   {id:'loki',if:['snoepjes','!loki_klaar']},
+  // Lielie: alle examines vinden (elk ding met examine:true in content.js), daarna terug naar Lielie
+  ...PEOPLE.filter(p=>p.examine).map(p=>({id:p.id,if:['lielie_quest','!lielie_alles','!ex_'+p.id]})),
+  {id:'lielie',if:['lielie_alles','!lielie_klaar']},
 ];
 const guideTarget=()=>{const F=firstStep();if(F)return F;const ok=GUIDES.filter(gd=>fl(gd.if));if(!ok.length)return null;
   // lopen er meerdere quests tegelijk: wijs naar de quest waar je het laatst iets in deed (net als de questregel)
@@ -521,7 +524,7 @@ function guide(ox,oy){
   if(!F||S.mode!=='play')return;
   const J=PEOPLE.find(p=>p.id===F.id);if(!J)return;const jm=J.map||'dorp';let tx,ty;
   const par=(MAPS[jm]&&MAPS[jm].up)||jm;
-  if(S.map===jm){tx=J.x;ty=J.y}
+  if(S.map===jm){if(J.at){const n=J.at.slice().sort((a,b)=>Math.abs(a[0]-S.x)+Math.abs(a[1]-S.y)-Math.abs(b[0]-S.x)-Math.abs(b[1]-S.y))[0];tx=n[0];ty=n[1]}else{tx=J.x;ty=J.y}}
   else{ // eerstvolgende deur of trap op de route naar het doel
     const find=ch=>{let p=null;MAPS[S.map].grid.forEach((r,y)=>{const i=r.indexOf(ch);if(i>=0)p=[i,y]});return p};
     const cm=MAPS[S.map]||{};let hop=null;
@@ -594,6 +597,15 @@ function person(p,sx,sy,dir,step){
 }
 function blob(kind,sx,sy,dir,still){
   const ol='#2a1e12',b=still?0:Math.round(Math.sin(t/10)),st=still?0:((t>>4)%2);
+  if(kind==='arm'&&dir==='left'&&!g.__flip){g.save();g.translate(2*sx+16,0);g.scale(-1,1);g.__flip=1;try{blob(kind,sx,sy,'right',still)}finally{g.__flip=0;g.restore()}return} // Stolie: gespiegelde arm
+  if(kind==='arm'){const ol='#2a1e12',sk='#f2c39b',sd2='#d9a582',hl='#ffe0c4',y=sy+b;
+    R(sx+5,sy+12,1,3,ol);R(sx+10,sy+12,1,3,ol);R(sx+4-st,sy+15,2,1,ol);R(sx+10+st,sy+15,2,1,ol);   // pootjes
+    R(sx+3,y+6,11,7,ol);R(sx+4,y+7,9,5,sk);R(sx+4,y+11,9,1,sd2);R(sx+5,y+7,4,1,hl);                     // bovenarm (liggend)
+    R(sx+6,y+4,5,4,ol);R(sx+7,y+5,3,3,sk);R(sx+7,y+5,2,1,hl);                                          // spierbal
+    R(sx+10,y-2,4,9,ol);R(sx+11,y-1,2,8,sk);R(sx+11,y-1,1,8,hl);                                       // onderarm omhoog
+    R(sx+9,y-6,6,5,ol);R(sx+10,y-5,4,3,sk);R(sx+10,y-3,4,1,sd2);R(sx+11,y-5,1,1,ol);R(sx+12,y-5,1,1,ol); // vuist
+    R(sx+5,y+9,1,1,ol);R(sx+8,y+9,1,1,ol);R(sx+6,y+10,2,1,'#c0505a');                                  // gezichtje op de arm
+    return}
   const body=kind==='wang'?'#f7c1ae':'#f2c39b',sd=kind==='wang'?'#e8a08e':'#d9a582';
   // pootjes
   R(sx+5,sy+12,1,3,ol);R(sx+10,sy+12,1,3,ol);R(sx+4-st,sy+15,2,1,ol);R(sx+10+st,sy+15,2,1,ol);
@@ -740,7 +752,7 @@ function draw(){
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=M.grid[y][x];if(M.out){if(c!=='T')tile(c,x,y,x*T-ox,y*T-oy)}else roomTile(c,x,y,x*T-ox,y*T-oy,M)}
   if(M.out)BUILDINGS.forEach(b=>building(b,ox,oy));
   const ents=PEOPLE.filter(p=>here(p)&&p.kind!=='spot'&&p.kind!=='door').map(p=>({y:p.y*T+(p.lift?1:0),f:()=>{const sx=p.x*T-ox+(p.sway?Math.round(Math.sin(t/12)*3):0),sy=p.y*T-oy-(p.lift||0);
-      if(p.kind==='cat')cat(sx,sy,p.dir,p.color);else if(p.kind==='dog')dog(sx,sy);else if(p.kind==='sign')sign(sx,sy);else if(p.kind==='gift')gift(sx,sy);else if(p.kind==='poster')poster(sx,sy);else if(p.kind==='wallet')wallet(sx,sy);else if(p.kind==='urinoir')urinoir(sx,sy);else if(p.kind==='wang'||p.kind==='buik')blob(p.kind,sx,sy,p.dir);else person(p,sx,sy,p.dir,0)}}));
+      if(p.kind==='cat')cat(sx,sy,p.dir,p.color);else if(p.kind==='dog')dog(sx,sy);else if(p.kind==='sign')sign(sx,sy);else if(p.kind==='gift')gift(sx,sy);else if(p.kind==='poster')poster(sx,sy);else if(p.kind==='wallet')wallet(sx,sy);else if(p.kind==='urinoir')urinoir(sx,sy);else if(p.kind==='wang'||p.kind==='buik'||p.kind==='arm')blob(p.kind,sx,sy,p.dir);else person(p,sx,sy,p.dir,0)}}));
   const FP=S.follow&&PEOPLE.find(p=>p.id===S.follow);
   if(FP&&S.mode==='play'){if(!trail.length)seedTrail();const f0=trail[0];ents.push({y:f0.y+.3,f:()=>person(FP,Math.round(f0.x)-ox,Math.round(f0.y)-oy,f0.d,P.moving?((P.walk>>3)%2?2:1):0)})}
   if(M.out)PROPS.forEach(p=>ents.push({y:(p.y+p.h-1)*T-(p.kind==='schommel'||p.kind==='glijbaan'?8:0),f:()=>prop(p,p.x*T-ox,p.y*T-oy)}));
@@ -749,7 +761,7 @@ function draw(){
   for(const e of Object.values(others))if(e.map===S.map)ents.push({y:e.py+.4,f:()=>{person({look:e.look},e.px-ox,e.py-oy,e.dir,e.mv?((e.walk>>3)%2?1:2):0)}});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   if(S.mode==='play')PEOPLE.forEach(p=>{if(!here(p)||p.kind==='door'||p.kind==='spot'||p.kind==='poster'||!owes(p))return;const sx=p.x*T-ox,sy=p.y*T-oy;
-    const top=p.kind==='cat'||p.kind==='dog'?-13:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-16:p.size==='kid'?-14:-18;bang(sx,sy+top)});
+    const top=p.kind==='cat'||p.kind==='dog'?-13:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-16:p.kind==='arm'?-22:p.size==='kid'?-14:-18;bang(sx,sy+top)});
   const NL=[];if(S.mode!=='title'&&S.mode!=='join'){
     if(FP&&trail[0])NL.push([nameOf(FP),Math.round(trail[0].x)-ox+8,Math.round(trail[0].y)-oy+16,'']);
     PEOPLE.forEach(p=>{if(!here(p)||!p.name||p.kind==='door'||p.kind==='sign'||p.kind==='gift'||p.kind==='poster'||p.kind==='spot')return;NL.push([nameOf(p),p.x*T-ox+8,p.y*T-oy+16,''])});
@@ -1230,7 +1242,7 @@ function portrait(name){
   if(!p||p.kind==='sign'||p.kind==='gift'){c.hidden=true;$('box').classList.remove('has-pf');return}
   const tmp=portrait.tmp||(portrait.tmp=Object.assign(document.createElement('canvas'),{width:16,height:16}));
   const keep=g;g=tmp.getContext('2d');g.clearRect(0,0,16,16);let cx=3,cy=1;
-  const tt=t;t=0;try{if(p.kind==='wang'||p.kind==='buik'){c.width=c.height=20;const k=g;g=c.getContext('2d');g.clearRect(0,0,20,20);try{blob(p.kind,2,3,'down',true)}finally{g=k;g=keep;t=tt}c.hidden=false;$('box').classList.add('has-pf');return}if(p.kind==='cat'){cat(0,1,'down',p.color);cx=1;cy=1}else if(p.kind==='dog'){dog(0,1);cx=6;cy=1}else{const q=p.size==='baby'?{...p,size:'kid'}:p;person(q,0,2,'down',0);if(q.size==='kid')cy=3}}finally{g=keep;t=tt}
+  const tt=t;t=0;try{if(p.kind==='wang'||p.kind==='buik'||p.kind==='arm'){c.width=c.height=20;const k=g;g=c.getContext('2d');g.clearRect(0,0,20,20);try{blob(p.kind,2,p.kind==='arm'?6:3,p.dir==='left'?'left':'down',true)}finally{g=k;g=keep;t=tt}c.hidden=false;$('box').classList.add('has-pf');return}if(p.kind==='cat'){cat(0,1,'down',p.color);cx=1;cy=1}else if(p.kind==='dog'){dog(0,1);cx=6;cy=1}else{const q=p.size==='baby'?{...p,size:'kid'}:p;person(q,0,2,'down',0);if(q.size==='kid')cy=3}}finally{g=keep;t=tt}
   const pc=c.getContext('2d');
   const put=im=>{c.width=c.height=im.naturalWidth;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0)};
   if(p.photo){const im=photoImg(p.photo);if(im.complete&&im.naturalWidth)put(im);else im.onload=()=>put(im)}
@@ -1273,7 +1285,7 @@ function questBanner(text,type){
   mirror({dlg:null,ask:null,qb:{text,type}});sfx.ok();tone(1047,.2,.03,'square',.12);sendPos();
   return new Promise(res=>setTimeout(()=>{waitA=()=>{waitA=null;q.hidden=true;mirror({qb:null});res()}},500));
 }
-function questHud(){const e=$('qh');if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open')});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){e.textContent='Quest: '+S.quest;e.hidden=false}else e.hidden=true}
+function questHud(){const e=$('qh');if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open')});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){e.textContent='Quest: '+S.quest+(S.quest==='Vind alle examines'?' ('+exCount().join('/')+')':'');e.hidden=false}else e.hidden=true}
 async function giveBeques(n,label){
   hideBox();showReveal([{who:'Beloning',label,beq:n}],true);sfx.coin();S.b+=n;S.log.push({id:label,mine:label,mb:n});
   mirror({reveal:[{who:'Beloning',label,beq:n}]});sendPos();setTimeout(()=>hud(true),400);
@@ -1345,14 +1357,18 @@ async function interact(){
   if(!cur().out&&(cur().grid[fy]||[])[fx]==='x'){fx+=dx;fy+=dy} // over de toonbank praten
   const p=personAt(fx,fy);if(!p)return;
   busy=true;held.length=0;
-  if(p.dir&&p.kind!=='sign'&&p.kind!=='gift'&&p.kind!=='spot')p.dir=OPP[S.dir];
+  if(p.dir&&p.kind!=='sign'&&p.kind!=='gift'&&p.kind!=='spot'&&p.kind!=='arm')p.dir=OPP[S.dir];
   speaker=p;
   const FIRST=firstStep(),FN=FIRST&&(PEOPLE.find(q=>q.id===FIRST.id)||{}).name;
   if(FIRST&&p.id!==FIRST.id&&p.kind!=='sign'&&p.kind!=='spot'){await say(p.kind==='cat'||p.kind==='poster'||p.kind==='gift'?'* Eerst even naar '+FN+'.':'Ga eerst maar even naar '+FN+'.',p.kind==='cat'||p.kind==='poster'||p.kind==='gift'?'':nameOf(p));hideBox();busy=false;return}
   if(p.kind==='gift')await openGift();
   else{const rule=p.talk.find(r=>fl(r.if));if(rule)await run(rule.do,nameOf(p),{flags:rule.do.filter(a=>a&&a.set).map(a=>a.set)})}
-  hideBox();busy=false;
+  if(p.examine&&!S.flags['ex_'+p.id]){setFlag('ex_'+p.id);if(S.flags.lielie_quest&&!S.flags.lielie_alles){const [k,n]=exCount();sfx.ok();await say('* Examine gevonden! ('+k+'/'+n+')')}}
+  exCheck();hideBox();busy=false;
 }
+const EXAMS=()=>PEOPLE.filter(p=>p.examine);
+const exCount=()=>{const L=EXAMS();return [L.filter(p=>S.flags['ex_'+p.id]).length,L.length]};
+function exCheck(){if(!S.flags.lielie_quest||S.flags.lielie_alles)return;const [k,n]=exCount();if(k>=n){setFlag('lielie_alles');S.quest='Ga terug naar Lielie';questHud();sendPos()}else questHud()}
 async function doorTalk(p,b){ // dichte deur: praat-regels van de deur, daarna naar binnen als hij open is
   busy=true;held.length=0;lastLine=null;speaker=p;
   const rule=p.talk.find(r=>fl(r.if));if(rule)await run(rule.do,'',{flags:rule.do.filter(a=>a&&a.set).map(a=>a.set)});
