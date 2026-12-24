@@ -264,9 +264,9 @@ const PEOPLE = [
     {do:['Pommetje poik!']},
   ]},
   /* Gigahamster: achtervolging. {chase:{secs, win, lose}} = je moet {secs} seconden wegblijven. */
-  {id:'knaag', name:'Gigahamster', kind:'hamster', x:6, y:16, dir:'down', talk:[
-    {if:['knaag_klaar'], do:['* De gigahamster knabbelt tevreden op een wortel.']},
-    {do:['* De gigahamster kijkt je hongerig aan.','* EEN KNAAG ZIT ACHTER JE AAN. ONTWIJK HEM.',
+  {id:'knaag', name:'Knaag', kind:'hamster', x:6, y:16, dir:'down', talk:[
+    {if:['knaag_klaar'], do:['* Knaag knabbelt tevreden op een wortel.']},
+    {do:['* Knaag kijkt je hongerig aan.','* EEN KNAAG ZIT ACHTER JE AAN. ONTWIJK HEM.',
       {chase:{secs:20,
         win:[{set:'knaag_klaar'},'* Je hebt de knaag succesvol ontweken als knaagmaster.',{beques:3, label:'Knaag ontweken'}],
         lose:[{set:'knaag_klaar'},'* Helaas, al is de Martijn nog zo snel, de knaag achterhaalt hem wel.',{beques:0, label:'Knaag ontweken'}]}}]},
