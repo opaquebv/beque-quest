@@ -927,9 +927,7 @@ const CUTS={
     if(f>190){for(let i=0;i<16;i++){const a=i*.39+f/30,r=18+((f-190)%60)*.8;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.8;R(x|0,y|0,2,2,i%2?'#fff':'#ffd84a')}}
     g.textAlign='center';g.textBaseline='top';
     if(f>60&&f<150){g.font='700 12px "Cijfers","Pixelify Sans",sans-serif';g.fillStyle='#fff';g.fillText('Sofie: "Funkel!"',60,24)}
-    if(f>200){const b=Math.min(1,(f-200)/15);g.globalAlpha=b;R(20,4,200,30,'#2a1e12');R(22,6,196,26,'#3a2a5a');g.globalAlpha=1;
-      g.font='700 11px "Cijfers","Pixelify Sans",sans-serif';g.fillStyle='#ffd84a';g.fillText('ACHIEVEMENT UNLOCKED',120,7);
-      g.font='700 10px "Cijfers","Pixelify Sans",sans-serif';g.fillStyle='#fff';g.fillText('Je bent Sofies funkel',120,20)}
+    // (achievement-balk weggehaald: staat daarna al in de tekst)
     if(f<20){g.fillStyle=`rgba(255,255,255,${1-f/20})`;g.fillRect(0,0,W,H)}
     if(f>=190&&f<200){g.fillStyle=`rgba(255,240,160,${1-(f-190)/10})`;g.fillRect(0,0,W,H)}
     if(f>this.dur-20){g.fillStyle=`rgba(26,20,32,${(f-(this.dur-20))/20})`;g.fillRect(0,0,W,H)}
