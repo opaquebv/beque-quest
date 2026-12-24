@@ -231,7 +231,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 </main>
 <details class="info" hidden><summary>Ontwerp-info</summary><div id="info"></div></details>
 
-<script src="content.js?v=261224122615"></script>
+<script src="content.js?v=261224122700"></script>
 <script>
 {
 /* =========================================================
@@ -394,7 +394,7 @@ const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
 const PID = ROLE==='martijn' ? 'martijn' : ME;
-const BUILD='261224122615'; // de live site zet hier een versienummer neer
+const BUILD='261224122700'; // de live site zet hier een versienummer neer
 function checkUpdate(){ // telefoons met een oude versie in de cache laden vanzelf de nieuwste
   if(BUILD==='dev'||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -796,7 +796,7 @@ function draw(){
   for(const e of Object.values(others))if(e.map===S.map)ents.push({y:e.py+.4,f:()=>{person({look:e.look},e.px-ox,e.py-oy,e.dir,e.mv?((e.walk>>3)%2?1:2):0)}});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   if(S.mode==='play')PEOPLE.forEach(p=>{if(!here(p)||p.kind==='door'||p.kind==='spot'||p.kind==='poster'||!owes(p))return;const sx=p.x*T-ox,sy=p.y*T-oy;
-    const top=p.kind==='cat'||p.kind==='dog'?-13:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-16:p.kind==='arm'?-22:p.kind==='hamster'?-22:p.size==='kid'?-14:-18;bang(sx,sy+top)});
+    const top=p.kind==='cat'||p.kind==='dog'?-13:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-16:p.kind==='arm'?-22:p.kind==='hamster'?-22:p.size==='kid'?-14:-18;bang(sx,sy+top,busyQ(p))});
   const NL=[];if(S.mode!=='title'&&S.mode!=='join'){
     if(FP&&trail[0])NL.push([nameOf(FP),Math.round(trail[0].x)-ox+8,Math.round(trail[0].y)-oy+16,'']);
     PEOPLE.forEach(p=>{if(!here(p)||!p.name||p.kind==='door'||p.kind==='sign'||p.kind==='gift'||p.kind==='poster'||p.kind==='spot')return;NL.push([nameOf(p),p.x*T-ox+8,p.y*T-oy+16,''])});
@@ -1151,7 +1151,8 @@ const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=nu
 const BQK={};PEOPLE.forEach(p=>{const k=[];p.talk.forEach(r=>bqKeys(r.do,k));if(k.length)BQK[p.id]=k});
 const QST={};PEOPLE.forEach(p=>p.talk.forEach(r=>{const d=r.do||[];if(d.some(a=>a&&a.quest&&a.type==='new'))d.forEach(a=>{if(a&&a.set)(QST[p.id]=QST[p.id]||[]).push(a.set)})}));  // wie een quest geeft
 const owes=p=>(BQK[p.id]&&BQK[p.id].some(k=>k.startsWith('flag:')?!S.flags[k.slice(5)]:!S.log.some(l=>l.id===k)))||(QST[p.id]&&QST[p.id].some(f=>!S.flags[f]));   // nog beques te halen bij deze persoon
-function bang(sx,sy){const b=Math.round(Math.sin(t/8)*1.5),x=sx+6,y=sy+b;R(x,y,4,9,'#2a1e12');R(x,y+10,4,4,'#2a1e12');R(x+1,y+1,2,7,'#ffd84a');R(x+1,y+11,2,2,'#ffd84a')}
+function bang(sx,sy,red){const b=Math.round(Math.sin(t/8)*1.5),x=sx+6,y=sy+b,c=red?'#ff3b30':'#ffd84a';R(x,y,4,9,'#2a1e12');R(x,y+10,4,4,'#2a1e12');R(x+1,y+1,2,7,c);R(x+1,y+11,2,2,c)}
+const busyQ=p=>QST[p.id]&&QST[p.id].every(f=>S.flags[f]);   // quest van deze persoon is gestart maar nog niet af: rood uitroepteken
 const tpl=x=>String(x).replace(/\{(\w+)\}/g,(m,k)=>k==='doel'?goal():k==='max'?MAXB:(S.vars&&S.vars[k])||m);
 const nameOf=p=>(S.names&&S.names[p.id])||p.name||'';
 function askText(q,key){return new Promise(res=>{
