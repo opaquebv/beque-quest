@@ -1087,7 +1087,7 @@ const nameOf=p=>(S.names&&S.names[p.id])||p.name||'';
 function askText(q,key){return new Promise(res=>{
   const f=$('inp'),i=f.querySelector('input');f.querySelector('p').textContent=tpl(q);i.value='';f.hidden=false;hideLocal();
   mirror({dlg:{name:'',text:tpl(q)},ask:null});held.length=0;setTimeout(()=>i.focus(),50);
-  f.onsubmit=e=>{e.preventDefault();const v=i.value.trim().slice(0,16);if(!v){i.focus();return}i.blur();f.hidden=true;S.vars=S.vars||{};S.vars[key]=v;sfx.ok();sendPos();res(v)};
+  f.onsubmit=e=>{e.preventDefault();let v=i.value.trim().slice(0,16);if(!v){i.focus();return}if(key==='ullie'&&!/ullie$/i.test(v))v+='ullie';/* ullie naam eindigt altijd op ullie */i.blur();f.hidden=true;S.vars=S.vars||{};S.vars[key]=v;sfx.ok();sendPos();res(v)};
 })}
 // past de tekst niet in het tekstvak, dan in stukken (bij zinseinde, anders komma, anders woord)
 function fitChunks(text){const tx=$('tx'),box=$('box');const keep=tx.textContent;tx.textContent='x';const base=box.offsetHeight;
