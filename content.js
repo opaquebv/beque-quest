@@ -10,7 +10,8 @@ const CONFIG = {
   giftAt: 12,             // TIJDELIJK laag: zet op 20 als alle scènes erin zitten
   groupVote: true,        // na elke keuze: wat had de zaal gekozen?
   lokiColor: '#3b3542',   // vachtkleur Loki
-  giftText: 'Hier komt straks de hint naar het echte cadeau.',
+  giftText: 'In de kist ligt een briefje met een code:',
+  giftCode: '2909',       // groot in beeld als de kist opengaat (alleen bij Martijn)
 };
 
 /* Personen. map: in welke kamer (zonder map = buiten in het dorp). look: shirt/haar/broek. size: adult | kid | baby. kind: cat | sign | gift. photo: 'portraits/naam.png' = portret uit een foto (32x32)
