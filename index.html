@@ -59,7 +59,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #cap .lt{text-shadow:-.5cqw 0 #2a1e12,.5cqw 0 #2a1e12,0 -.5cqw #2a1e12,0 .5cqw #2a1e12,.6cqw .6cqw #2a1e12}
 #qh{position:absolute;bottom:2cqw;left:50%;transform:translateX(-50%);max-width:88cqw;background:#10201f;color:#fff3c0;border:.5cqw solid #d4af37;border-radius:1.2cqw;padding:.6cqw 2.4cqw;font-size:3.8cqw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer}
 #qh.chase{bottom:auto;top:11cqw;background:#5a1010;border-color:#ff6a4a;color:#fff;font-size:3.4cqw;max-width:none;overflow:visible}
-#qh.open{white-space:normal;width:84cqw;box-sizing:border-box;text-align:center;line-height:1.3}
+#qh.open{white-space:pre-line;text-align:left!important;width:84cqw;box-sizing:border-box;text-align:center;line-height:1.3}
 :has(> #box:not([hidden])) > #qh,:has(> #menu:not([hidden])) > #qh,:has(> #qb:not([hidden])) > #qh,:has(> #end:not([hidden])) > #qh,:has(> #end:not([hidden])) > #hud{display:none!important}
 #qb{position:absolute;left:8cqw;right:8cqw;top:0;bottom:0;margin:auto 0;height:fit-content;max-height:92%;box-sizing:border-box;background:#1f3a3a;color:#fff;border:.8cqw solid #d4af37;border-radius:2cqw;padding:3cqw 4cqw;text-align:center;display:grid;gap:1.4cqw;box-shadow:0 0 0 .8cqw #2a1e12;animation:rise .4s both}
 #qb h4{margin:0;font-size:6cqw;color:#ffd86a;letter-spacing:.04em;text-shadow:.5cqw .5cqw 0 #2a1e12}
@@ -231,7 +231,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 </main>
 <details class="info" hidden><summary>Ontwerp-info</summary><div id="info"></div></details>
 
-<script src="content.js?v=261224122000"></script>
+<script src="content.js?v=261224122615"></script>
 <script>
 {
 /* =========================================================
@@ -394,7 +394,7 @@ const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
 const PID = ROLE==='martijn' ? 'martijn' : ME;
-const BUILD='261224122000'; // de live site zet hier een versienummer neer
+const BUILD='261224122615'; // de live site zet hier een versienummer neer
 function checkUpdate(){ // telefoons met een oude versie in de cache laden vanzelf de nieuwste
   if(BUILD==='dev'||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -1335,15 +1335,21 @@ async function reveal(c,mine,room,counted){
   await new Promise(res=>setTimeout(()=>{waitA=()=>{waitA=null;res()}},600));
   $('reveal').hidden=true;mirror({reveal:null});
 }
-function questBanner(text,type){
+function setQuest(chain,text){ // meerdere quests tegelijk: per keten de huidige stap; de laatst bijgewerkte staat in beeld
+  S.qs=S.qs||{};S.qo=(S.qo||[]).filter(c=>c!==chain);
+  if(text==null)delete S.qs[chain];else{S.qs[chain]=text;S.qo.push(chain)}
+  S.qo=S.qo.filter(c=>S.qs[c]);S.quest=S.qo.length?S.qs[S.qo[S.qo.length-1]]:null}
+function questBanner(text,type,chain){
   text=tpl(text);
   const T={new:'QUEST ONTVANGEN',update:'QUEST BIJGEWERKT',done:'QUEST VOLTOOID',kist:'DE KIST IS OPEN!'};
-  if(type!=='kist')S.quest=type==='done'?null:text;questHud();hideBox();
+  if(type!=='kist')setQuest(chain||'main',type==='done'?null:text);questHud();hideBox();
   const q=$('qb');q.querySelector('h4').textContent=T[type]||T.update;q.querySelector('p').textContent=text;q.className='qb-'+type;q.hidden=false;
   mirror({dlg:null,ask:null,qb:{text,type}});sfx.ok();tone(1047,.2,.03,'square',.12);sendPos();
   return new Promise(res=>setTimeout(()=>{waitA=()=>{waitA=null;q.hidden=true;mirror({qb:null});res()}},500));
 }
-function questHud(){const e=$('qh');if(typeof CH!=='undefined'&&CH&&!cut){if(!e.dataset.w){}e.textContent='EEN KNAAG ZIT ACHTER JE AAN! Nog '+CH.sec+' s';e.classList.add('chase');e.hidden=false;return}e.classList.remove('chase');if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open')});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){e.textContent='Quest: '+S.quest+(S.quest==='Vind alle beschrijvingen'?' ('+exCount().join('/')+')':'');e.hidden=false}else e.hidden=true}
+function questHud(){const e=$('qh');if(typeof CH!=='undefined'&&CH&&!cut){if(!e.dataset.w){}e.textContent='EEN KNAAG ZIT ACHTER JE AAN! Nog '+CH.sec+' s';e.classList.add('chase');e.hidden=false;return}e.classList.remove('chase');if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open');questHud()});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){const qx=q=>q+(q==='Vind alle beschrijvingen'?' ('+exCount().join('/')+')':'');
+    const all=(S.qo&&S.qo.length?S.qo.map(c=>S.qs[c]).reverse():[S.quest]).map(qx);
+    e.textContent=e.classList.contains('open')&&all.length>1?'Quests:\n'+all.map(q=>'• '+q).join('\n'):'Quest: '+all[0]+(all.length>1?'  (+'+(all.length-1)+')':'');e.hidden=false}else e.hidden=true}
 async function giveBeques(n,label){
   hideBox();showReveal([{who:'Beloning',label,beq:n}],true);sfx.coin();S.b+=n;S.log.push({id:label,mine:label,mb:n});
   mirror({reveal:[{who:'Beloning',label,beq:n}]});sendPos();setTimeout(()=>hud(true),400);
@@ -1397,7 +1403,7 @@ async function run(list,who,ctx){
     else if(a.goal!=null){S.goalPct=a.goal;sendPos();hud()}
     else if(a.input)await askText(a.input.q,a.input.key);
     else if(a.rename){S.names=S.names||{};S.names[a.rename.id]=S.vars[a.rename.key]||a.rename.name;sendPos()}
-    else if(a.quest)await questBanner(a.quest,a.type||'update');
+    else if(a.quest)await questBanner(a.quest,a.type||'update',a.q);
     else if(a.beques!=null){commit(ctx);await giveBeques(a.beques,a.label||'Beloning');}
     else if(a.scene){mirror({scene:a.scene,dlg:null,ask:null});await startCut(a.scene);mirror({scene:null})}
     else if(a.choice){
@@ -1431,7 +1437,7 @@ async function kistCheck(){ // één keer een melding zodra je genoeg beques heb
   await questBanner('Je hebt voldoende beques behaald. Maar een echte Graff maakt het spel af (<- gedicht).','kist');questHud()}
 const EXAMS=()=>PEOPLE.filter(p=>p.examine);
 const exCount=()=>{const L=EXAMS();return [L.filter(p=>S.flags['ex_'+p.id]).length,L.length]};
-function exCheck(){if(!S.flags.lielie_quest||S.flags.lielie_alles)return;const [k,n]=exCount();if(k>=n){setFlag('lielie_alles');S.quest='Ga terug naar Lielie';questHud();sendPos()}else questHud()}
+function exCheck(){if(!S.flags.lielie_quest||S.flags.lielie_alles)return;const [k,n]=exCount();if(k>=n){setFlag('lielie_alles');setQuest('lielie','Ga terug naar Lielie');questHud();sendPos()}else questHud()}
 async function doorTalk(p,b){ // dichte deur: praat-regels van de deur, daarna naar binnen als hij open is
   busy=true;held.length=0;lastLine=null;speaker=p;
   const rule=p.talk.find(r=>fl(r.if));if(rule)await run(rule.do,'',{flags:rule.do.filter(a=>a&&a.set).map(a=>a.set)});
@@ -1511,7 +1517,7 @@ $('lb').addEventListener('pointerdown',e=>e.stopPropagation());
 async function start(){
   S.mode='play';$('title').hidden=true;$('hud').hidden=false;hud();sfx.ok();mirror({mode:'play',end:null,reveal:null});sendPos();
   busy=true;if(!SKIP_INTRO)await run(INTRO,'');hideBox();
-  if(firstStep()&&!S.flags.nadesh_intro)await questBanner('Ga eerst even langs bij Nadesh & Joris','new');
+  if(firstStep()&&!S.flags.nadesh_intro)await questBanner('Ga eerst even langs bij Nadesh & Joris','new','intro');
   busy=false;
 }
 function place(){P.px=S.x*T;P.py=S.y*T;P.moving=false}

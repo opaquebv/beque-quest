@@ -34,21 +34,21 @@ const PEOPLE = [
   {id:'loki', name:'Loki', kind:'cat', map:'thuis', x:5, y:3, dir:'down', talk:[
     {if:['loki_klaar'], do:['* Prrrrr... Loki ligt tevreden te spinnen.']},
     {if:['snoepjes'], do:['* Je schudt met de zak snoepjes.','MIAUW!','* Loki eet alles op in vier seconden.','* Hij kijkt je aan alsof je nog meer verstopt.','* De diva is tevreden. Voor nu.',
-      {set:'loki_klaar'},{quest:'De diva is gevoerd!', type:'done'},{beques:5, label:'Diva Loki gevoerd'}]},
+      {set:'loki_klaar'},{quest:'De diva is gevoerd!', type:'done', q:'loki'},{beques:5, label:'Diva Loki gevoerd'}]},
     {if:['loki_start'], do:['Mrrauw.','* Loki wijst met zijn hele lijf richting de winkel.']},
-    {do:['Miauw.','* De diva heeft honger en wil snoepjes.',{set:'loki_start'},{quest:'Ga naar de winkel en haal snoepjes voor Loki', type:'new'}]},
+    {do:['Miauw.','* De diva heeft honger en wil snoepjes.',{set:'loki_start'},{quest:'Ga naar de winkel en haal snoepjes voor Loki', type:'new', q:'loki'}]},
   ]},
   {id:'urinoir', name:'', examine:true, kind:'urinoir', map:'thuis', x:0, y:6, talk:[{do:['* Eindelijk een urinoir thuis. Testosterongehalte van huis: +3']}]},
   /* Loki-quest: portemonnee vergeten, deur dicht, reservesleutel bij Myrthe. */
   {id:'portemonnee', name:'', kind:'wallet', map:'thuis', x:4, y:4, when:['loki_geen_geld','!portemonnee'], talk:[
-    {do:['* Daar ligt je portemonnee. Gewoon op tafel.','> Natuurlijk.',{set:'portemonnee'},{quest:'Ga terug naar de winkel en koop snoepjes voor Loki', type:'update'}]},
+    {do:['* Daar ligt je portemonnee. Gewoon op tafel.','> Natuurlijk.',{set:'portemonnee'},{quest:'Ga terug naar de winkel en koop snoepjes voor Loki', type:'update', q:'loki'}]},
   ]},
   {id:'voordeur', name:'', kind:'door', map:'dorp', room:'thuis', x:4, y:4, when:['loki_geen_geld','!loki_deur_open','!portemonnee'], talk:[
     {if:['myrthe_mee'], do:[{as:'myrthe', say:['Kijk eens. Reservesleutel.','* Myrthe doet de deur open.','Volgende keer gewoon je sleutels meenemen, hè.','> Ja ja.']},
-      {follow:null},{set:'loki_deur_open'},{quest:'Pak je portemonnee van tafel', type:'update'}]},
+      {follow:null},{set:'loki_deur_open'},{quest:'Pak je portemonnee van tafel', type:'update', q:'loki'}]},
     {if:['loki_buiten'], do:['* De deur zit nog steeds dicht.','> Myrthe heeft een reservesleutel.']},
     {do:['* Je duwt tegen de deur. Dicht.','* Je voelt in je zakken. Geen sleutels.','> ...mijn sleutels liggen binnen. Naast mijn portemonnee.','> Myrthe heeft een reservesleutel!',
-      {set:'loki_buiten'},{quest:'Haal de reservesleutel bij Myrthe', type:'update'}]},
+      {set:'loki_buiten'},{quest:'Haal de reservesleutel bij Myrthe', type:'update', q:'loki'}]},
   ]},
   {id:'iris', name:'Iris', map:'thuis', x:2, y:5, dir:'down', look:{style:'lang',schouder:true,grin:true,smile:true,shirt:'#3d6aa8',hair:'#a37a52',brows:'#7a5636',skin:'#f0c4a4',pants:'#3a4a6a'}, talk:[
     {if:['iris_klaar','loki_klaar'], do:['Loki is eindelijk stil. Held van de dag!']},
@@ -69,7 +69,7 @@ const PEOPLE = [
     {if:['poster_hung'], do:['Kijk ons eens snob zijn. Het Gooi is trots op ons.']},
     {if:['snob_quest'], do:['En? Zijn we al snob genoeg?']},
     {do:['Ik woon nu in het Gooi, maar we zijn nog niet snob genoeg.','Mag ik een Vespa?','> Ik verzin wel iets.',
-      {set:'snob_quest'},{quest:'Koop art deco snob-items zodat je beter in het Gooi past', type:'new'}]},
+      {set:'snob_quest'},{quest:'Koop art deco snob-items zodat je beter in het Gooi past', type:'new', q:'snob'}]},
   ]},
   /* Huisdieren van Bart & Myrthe (zonder quest) */
   {id:'kat_bm', name:'kieuueechqly', kind:'cat', color:'#1e1a22', map:'bart', x:1, y:7, dir:'down', talk:[{do:['Miauw.']}]},
@@ -91,7 +91,7 @@ const PEOPLE = [
   ]},
   {id:'myrthe', name:'Myrthe', map:'bart', x:11, y:4, dir:'down', look:{style:'lang',schouder:true,golf:true,muts:'#4a4a52',sjaal:'#cdb08c',knoop:true,lach:true,eyes:'open',eyecol:'#5a6a5e',shirt:'#a5643a',hair:'#b07a4c',brows:'#8a5a3a',skin:'#f6d2c0',pants:'#2f3b52'}, talk:[
     {if:['loki_buiten','!myrthe_mee','!loki_deur_open'], do:['> Myrthe, ik sta buitengesloten. Mijn sleutels liggen binnen.','Alweer?','> ...ja.','Kom maar. Ik heb nog een reservesleutel.',
-      {follow:'myrthe'},{set:'myrthe_mee'},{quest:'Loop met Myrthe naar je huis', type:'update'}]},
+      {follow:'myrthe'},{set:'myrthe_mee'},{quest:'Loop met Myrthe naar je huis', type:'update', q:'loki'}]},
     {if:['myrthe_klaar'], do:['Sst, Zeger slaapt bijna.']},
     {do:['* Je begint een discussie met Myrthe over merken gereedschap maar het escaleert in kennis etaleren hoe je het beste poeren kunt storten.',
       {choice:{id:'myrthe', q:'* Hoe de-escaleer je dit klus-kennis-etaleer-debat?', opt:[
@@ -107,7 +107,7 @@ const PEOPLE = [
   {id:'zeger', name:'Zeger', size:'baby', map:'bart', x:12, y:4, dir:'down', look:{shirt:'#ffe08a',hair:'#e8c77a',pants:'#ffe08a'}, talk:[
     {if:['ullie_naam_bedacht','!ullie_nathan'], do:['> Zeger, ik heb een echte ullie naam voor je.','> Vanaf nu heet je {ullie}!',
       {rename:{id:'zeger',key:'ullie'}},'* Zeger heet vanaf nu {ullie}.',{set:'ullie_nathan'},
-      {quest:'Ga terug naar Wangetje', type:'update'}]},
+      {quest:'Ga terug naar Wangetje', type:'update', q:'ullie'}]},
     {if:['zeger_klaar'], do:['* Zeger zegt: "Brrr-bah!"','* Je weet niet zeker wat het betekent, maar het klinkt wijs.']},
     {do:['* Zeger heeft honger en begint te brullen.','BWAAAAAAH!',
       {choice:{id:'zeger', q:'* Zeger brult van de honger. Wat doe je?', opt:[
@@ -124,7 +124,7 @@ const PEOPLE = [
   ]},
   {id:'nadesh', name:'Nadesh', map:'nadesh', x:2, y:5, dir:'down', look:{style:'lang',shirt:'#efe4cc',hair:'#dcbc82',pants:'#33354a',skin:'#f2c8a8',grin:true,schouder:true,eyes:'open',brows:'#a88a5a'}, talk:[
     {if:['!nadesh_intro'], do:['> ... Is het weer zover?','...','Hij vindt het zelf helemaal geweldig.','Hij is in zijn Duistere Plan Kelder, succes daar',
-      {set:'nadesh_intro'},{quest:'Ga naar beneden, naar Joris', type:'update'}]},
+      {set:'nadesh_intro'},{quest:'Ga naar beneden, naar Joris', type:'update', q:'intro'}]},
     {if:['!joris_intro'], do:['Hij is in zijn Duistere Plan Kelder, succes daar']},
     {if:['nadesh_klaar'], do:['Succes met de rest van Hilversum!']},
     {do:['Viel het mee?',
@@ -145,9 +145,9 @@ const PEOPLE = [
           "Boontje komt om z'n loontje.",
           'Je moet {doel} beques halen.']},
       ]}},
-      {set:'joris_intro'},{quest:'Je hebt Joris overleefd. Ga Hilversum verkennen!', type:'done'}]},
+      {set:'joris_intro'},{quest:'Je hebt Joris overleefd. Ga Hilversum verkennen!', type:'done', q:'intro'}]},
     {if:['snob_nodig','!snob_vergunning'], do:['> Hey lullo, hoe haal ik een snobvergunning?','Als snobexpert: waarom heb je die nodig?','> Ik wil art deco kunst kopen.','Oef. Hier is je snobvergunning.',
-      {set:'snob_vergunning'},{quest:'Je hebt een snobvergunning ontvangen! Ga terug naar de Snobwinkel en koop een art deco poster.', type:'update'}]},
+      {set:'snob_vergunning'},{quest:'Je hebt een snobvergunning ontvangen! Ga terug naar de Snobwinkel en koop een art deco poster.', type:'update', q:'snob'}]},
     {do:['Hé! Ik heb dit hele spel gemaakt.','Dus doe een beetje lief tegen me.']},
   ]},
   {id:'sofie', name:'Sofie', size:'kid', x:21, y:8, dir:'down', sway:true, look:{face:'peuter',lok:true,eyecol:'#5a6e82',cheeks:'#f08a8a',mondje:true,skin:'#f8d8c0',style:'lang',shirt:'#f29bc0',hair:'#d9b47a',pants:'#7a5ab0'}, talk:[
@@ -221,26 +221,26 @@ const PEOPLE = [
   ]},
   {id:'winkel', name:'Winkelier', map:'winkel', x:7, y:3, dir:'down', look:{shirt:'#3f7fd0',hair:'#6b4a2b',pants:'#2f3b52'}, talk:[
     {if:['snoepjes'], do:['Doe Loki de groeten!']},
-    {if:['portemonnee'], do:['Daar ben je weer!','> Nu mét portemonnee.','* Je betaalt 2 euro 50 voor premium diva-snoepjes.',{set:'snoepjes'},{quest:'Geef de snoepjes aan Loki', type:'update'}]},
+    {if:['portemonnee'], do:['Daar ben je weer!','> Nu mét portemonnee.','* Je betaalt 2 euro 50 voor premium diva-snoepjes.',{set:'snoepjes'},{quest:'Geef de snoepjes aan Loki', type:'update', q:'loki'}]},
     {if:['loki_geen_geld'], do:['Ik leg de snoepjes wel even apart, hoor.']},
     {if:['loki_start'], do:['Welkom in de Soete Inval, wat kan ik voor je doen?','> Kattensnoepjes voor Loki, graag.','Dat is dan 2 euro 50.','* Je voelt in je zakken...','* Links: niks. Rechts: een oud bonnetje.','> ...mijn portemonnee ligt nog thuis.',
-      {set:'loki_geen_geld'},{quest:'Haal je portemonnee thuis', type:'update'}]},
+      {set:'loki_geen_geld'},{quest:'Haal je portemonnee thuis', type:'update', q:'loki'}]},
     {do:['Welkom in de Soete Inval, wat kan ik voor je doen?','* Je kijkt rond. Ze hebben alles. Behalve korting.']},
   ]},
   /* --- Snob-quest --- */
   {id:'snobverkoper', name:'Verkoper', map:'snob', x:7, y:3, dir:'down', look:{shirt:'#1f2a2a',hair:'#1e1612',pants:'#2a2a2a',brows:'#1e1612'}, talk:[
     {if:['poster_gekocht'], do:['Veel snobplezier ermee. Niet aan de muur prikken met punaises, alstublieft.']},
     {if:['snob_vergunning'], do:['> Ik heb nu een snobvergunning!','* De verkoper bestudeert de vergunning met een vergrootglas.','Uitstekend. Eén art deco poster, alstublieft.','* Je hebt een art deco poster gekocht!',{scene:'poster'},
-      {set:'poster_gekocht'},{quest:'Hang de art deco poster op bij je thuis voor ultiem snobplezier', type:'update'}]},
+      {set:'poster_gekocht'},{quest:'Hang de art deco poster op bij je thuis voor ultiem snobplezier', type:'update', q:'snob'}]},
     {if:['snob_nodig'], do:['Zonder snobvergunning geen art deco. Regels zijn regels.']},
     {if:['snob_quest'], do:['> Hallo, ik heb hier eerder macchiatolepels gekocht. Kan ik nu art deco items kopen?','Art deco is wel héél erg snob.','Macchiatolepels zijn juist voor niet-snobs.','Heb je een snobvergunning?','> Nee.',
-      {set:'snob_nodig'},{quest:'Haal eerst je snobvergunning (praat met Joris)', type:'update'}]},
+      {set:'snob_nodig'},{quest:'Haal eerst je snobvergunning (praat met Joris)', type:'update', q:'snob'}]},
     {do:['Welkom in de Snobwinkel. Alleen voor kenners.']},
   ]},
   {id:'poster', name:'', kind:'poster', map:'thuis', x:14, y:1, talk:[
     {if:['poster_hung'], do:['* Ultiem snobplezier.']},
     {if:['poster_gekocht'], do:['* Je hangt de art deco poster op.','* Het huis is meteen 40% chiquer.',{set:'poster_hung'},
-      {quest:'Ultiem snobplezier bereikt!', type:'done'},{beques:8, label:'Art deco poster opgehangen'}]},
+      {quest:'Ultiem snobplezier bereikt!', type:'done', q:'snob'},{beques:8, label:'Art deco poster opgehangen'}]},
     {do:['* Een lege plek aan de muur. Hier zou iets moois kunnen hangen.']},
   ]},
   {id:'bord', name:'', kind:'sign', x:7, y:5, talk:[{do:['* Hier wonen '+CONFIG.hero+', Iris en Nathan. En Loki. Vooral Loki.']}]},
@@ -249,18 +249,18 @@ const PEOPLE = [
   {id:'wangetje', name:'Wangetje', kind:'wang', x:11, y:3, dir:'down', talk:[
     {if:['wang_lief'], do:['Wel lief.']},
     {if:['ullie_nathan'], do:['> Hoi Wangetje.','Wel lief.',{set:'wang_lief'},
-      {quest:'Wangetje vindt je weer lief!', type:'done'},{beques:6, label:'Wangetje is weer blij'}]},
+      {quest:'Wangetje vindt je weer lief!', type:'done', q:'ullie'},{beques:6, label:'Wangetje is weer blij'}]},
     {if:['ullie_quest'], do:['Je bent nog steeds niet lief!']},
     {do:['> Hallo Wangetje.','Je bent niet lief!',{set:'ullie_quest'},
-      {quest:'Ga naar Poik om uit te vogelen waarom je niet lief bent', type:'new'}]},
+      {quest:'Ga naar Poik om uit te vogelen waarom je niet lief bent', type:'new', q:'ullie'}]},
   ]},
   {id:'poik', name:'Poik', kind:'buik', x:3, y:12, dir:'down', talk:[
     {if:['ullie_nathan'], do:['Pommetje poik! Ga maar gauw terug naar Wangetje.']},
     {if:['ullie_naam_bedacht'], do:['Pommetje poik! Ga het {ullie}... eh, Zeger vertellen!']},
     {if:['ullie_quest'], do:['Pommetje poik!','Wangetje is boos op je omdat Zeger nog geen echte ullie naam heeft.',
-      {quest:'Bedenk een ullie naam voor Zeger', type:'update'},
+      {quest:'Bedenk een ullie naam voor Zeger', type:'update', q:'ullie'},
       {input:{q:'Welke ullie naam geef je Zeger?', key:'ullie'}},{set:'ullie_naam_bedacht'},
-      {quest:'Ga naar Zeger bij Bart & Myrthe om hem zijn ullie naam te vertellen', type:'update'}]},
+      {quest:'Ga naar Zeger bij Bart & Myrthe om hem zijn ullie naam te vertellen', type:'update', q:'ullie'}]},
     {do:['Pommetje poik!']},
   ]},
   /* Gigahamster: achtervolging. {chase:{secs, win, lose}} = je moet {secs} seconden wegblijven. */
@@ -275,10 +275,10 @@ const PEOPLE = [
   {id:'lielie', name:'Lielie', kind:'arm', x:21, y:17, dir:'down', talk:[
     {if:['lielie_klaar'], do:['Joris is trots op je. Je hebt echt alles gelezen.']},
     {if:['lielie_alles'], do:['> Ik heb alles gevonden!','Echt alles? Ook de kleine tekstjes?','> Ja, alles.','Joris zal blij zijn.',
-      {set:'lielie_klaar'},{quest:'Alle beschrijvingen gevonden!', type:'done'},{beques:6, label:'Alle beschrijvingen gevonden'}]},
+      {set:'lielie_klaar'},{quest:'Alle beschrijvingen gevonden!', type:'done', q:'lielie'},{beques:6, label:'Alle beschrijvingen gevonden'}]},
     {if:['lielie_quest'], do:['Je bent nog niet klaar. Joris heeft hier veel moeite in gestopt.']},
     {do:['Joris heeft hier veel moeite in gestopt.','Je moet wel alle tekstjes lezen.','* Vind alle dingen die je kunt bekijken.',
-      {set:'lielie_quest'},{quest:'Vind alle beschrijvingen', type:'new'}]},
+      {set:'lielie_quest'},{quest:'Vind alle beschrijvingen', type:'new', q:'lielie'}]},
   ]},
   {id:'stolie', name:'Stolie', kind:'arm', dir:'left', examine:true, x:20, y:17, talk:[{do:['* Is Stolie nou links of rechts?']}]},   // gespiegelde Lielie
   {id:'auto', name:'', examine:true, kind:'spot', at:[[5,5],[6,5]], talk:[{do:['> Wat een ambachtelijke oprit.']}]},   // rode auto op de oprit bij Martijns huis
