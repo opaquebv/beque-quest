@@ -262,14 +262,22 @@ const PEOPLE = [
       {quest:'Ga naar Zeger bij Bart & Myrthe om hem zijn ullie naam te vertellen', type:'update'}]},
     {do:['Pommetje poik!']},
   ]},
+  /* Gigahamster: achtervolging. {chase:{secs, win, lose}} = je moet {secs} seconden wegblijven. */
+  {id:'knaag', name:'Gigahamster', kind:'hamster', x:6, y:16, dir:'down', talk:[
+    {if:['knaag_klaar'], do:['* De gigahamster knabbelt tevreden op een wortel.']},
+    {do:['* De gigahamster kijkt je hongerig aan.','* EEN KNAAG ZIT ACHTER JE AAN. ONTWIJK HEM.',
+      {chase:{secs:20,
+        win:[{set:'knaag_klaar'},'* Je hebt de knaag succesvol ontweken als knaagmaster.',{beques:3, label:'Knaag ontweken'}],
+        lose:[{set:'knaag_klaar'},'* Helaas, al is de Martijn nog zo snel, de knaag achterhaalt hem wel.',{beques:0, label:'Knaag ontweken'}]}}]},
+  ]},
   /* Lielie: arm op pootjes. Quest: vind alle examines (alles met examine:true telt mee; engine houdt de teller bij). */
   {id:'lielie', name:'Lielie', kind:'arm', x:21, y:17, dir:'down', talk:[
     {if:['lielie_klaar'], do:['Joris is trots op je. Je hebt echt alles gelezen.']},
     {if:['lielie_alles'], do:['> Ik heb alles gevonden!','Echt alles? Ook de kleine tekstjes?','> Ja, alles.','Joris zal blij zijn.',
-      {set:'lielie_klaar'},{quest:'Alle examines gevonden!', type:'done'},{beques:6, label:'Alle examines gevonden'}]},
+      {set:'lielie_klaar'},{quest:'Alle beschrijvingen gevonden!', type:'done'},{beques:6, label:'Alle beschrijvingen gevonden'}]},
     {if:['lielie_quest'], do:['Je bent nog niet klaar. Joris heeft hier veel moeite in gestopt.']},
     {do:['Joris heeft hier veel moeite in gestopt.','Je moet wel alle tekstjes lezen.','* Vind alle dingen die je kunt bekijken.',
-      {set:'lielie_quest'},{quest:'Vind alle examines', type:'new'}]},
+      {set:'lielie_quest'},{quest:'Vind alle beschrijvingen', type:'new'}]},
   ]},
   {id:'stolie', name:'Stolie', kind:'arm', dir:'left', examine:true, x:20, y:17, talk:[{do:['* Is Stolie nou links of rechts?']}]},   // gespiegelde Lielie
   {id:'auto', name:'', examine:true, kind:'spot', at:[[5,5],[6,5]], talk:[{do:['> Wat een ambachtelijke oprit.']}]},   // rode auto op de oprit bij Martijns huis

@@ -688,6 +688,20 @@ function urinoir(sx,sy){ // wit porselein urinoir op blauwe tegels, met spoelbui
   R(sx+6,sy,6,6,ol);R(sx+6,sy+1,6,5,'#9fb4c2');R(sx+7,sy+1,4,4,'#c4d8e4');R(sx+8,sy+4,2,1,'#f2d24a');R(sx+8,sy+5,2,1,'#5a6a74'); // kom + plasblokje
   R(sx+4,sy+10,10,1,'#0003');
 }
+function hamster(sx,sy,run){ // gigahamster: dik, goudbruin, wangzakken, rent met trippelpootjes
+  const ol='#2a1e12',f='#d99a4e',fd='#b57434',w='#fbe9d0',b=run?((t>>2)%2):Math.round(Math.sin(t/14));
+  R(sx-5,sy+14,26,3,'#0003');
+  if(run){R(sx-1+(b?1:0),sy+12,3,3,ol);R(sx+13-(b?1:0),sy+12,3,3,ol);R(sx+3-(b?1:0),sy+13,3,2,ol);R(sx+9+(b?1:0),sy+13,3,2,ol)}
+  else{R(sx,sy+13,3,2,ol);R(sx+13,sy+13,3,2,ol)}
+  const y=sy-b;
+  R(sx-4,y-2,24,16,ol);R(sx-3,y-4,22,2,ol);R(sx-3,y-1,22,14,f);R(sx-2,y-3,20,2,f);R(sx-3,y+9,22,4,fd);   // lijf
+  R(sx+1,y+4,14,9,w);R(sx-2,y-3,6,4,fd);R(sx+12,y-3,6,4,fd);                                          // buik + kop-vlekken
+  R(sx-3,y-7,5,5,ol);R(sx-2,y-6,3,3,'#f2a0a0');R(sx+14,y-7,5,5,ol);R(sx+15,y-6,3,3,'#f2a0a0');          // oortjes
+  R(sx+2,y,2,3,ol);R(sx+12,y,2,3,ol);R(sx+2,y,1,1,'#fff');R(sx+12,y,1,1,'#fff');                       // oogjes
+  if(run){R(sx+1,y-2,4,1,ol);R(sx+11,y-2,4,1,ol)}                                                      // boze wenkbrauwen
+  R(sx-4,y+3,6,6,w);R(sx+14,y+3,6,6,w);R(sx-4,y+5,2,2,'#f2b0a0');R(sx+18,y+5,2,2,'#f2b0a0');           // bolle wangzakken
+  R(sx+7,y+3,2,1,'#e06a7a');R(sx+6,y+5,4,1,ol);R(sx+7,y+6,1,2,'#fff');R(sx+8,y+6,1,2,'#fff');          // neus, mond, knaagtanden
+}
 function wallet(sx,sy){const b=Math.round(Math.abs(Math.sin(t/10))*1.5);R(sx+4,sy+3-b,9,6,'#2a1e12');R(sx+5,sy+4-b,7,4,'#7a4a26');R(sx+5,sy+4-b,7,1,'#9a6a3a');R(sx+10,sy+5-b,2,2,'#d4af37')}
 function sign(sx,sy){R(sx+7,sy+8,2,7,'#6a4426');R(sx+2,sy+2,12,8,'#2a1e12');R(sx+3,sy+3,10,6,'#c9955a');R(sx+4,sy+5,8,1,'#8a5a30');R(sx+4,sy+7,6,1,'#8a5a30')}
 function gift(sx,sy){ // kist op het dorpsplein, met ijzeren kettingen tot je genoeg beques hebt
@@ -751,8 +765,9 @@ function draw(){
   const x0=Math.max(0,Math.floor(ox/T)),y0=Math.max(0,Math.floor(oy/T)),x1=Math.min(M.w-1,x0+W/T+1),y1=Math.min(M.h-1,y0+H/T+1);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=M.grid[y][x];if(M.out){if(c!=='T')tile(c,x,y,x*T-ox,y*T-oy)}else roomTile(c,x,y,x*T-ox,y*T-oy,M)}
   if(M.out)BUILDINGS.forEach(b=>building(b,ox,oy));
-  const ents=PEOPLE.filter(p=>here(p)&&p.kind!=='spot'&&p.kind!=='door').map(p=>({y:p.y*T+(p.lift?1:0),f:()=>{const sx=p.x*T-ox+(p.sway?Math.round(Math.sin(t/12)*3):0),sy=p.y*T-oy-(p.lift||0);
-      if(p.kind==='cat')cat(sx,sy,p.dir,p.color);else if(p.kind==='dog')dog(sx,sy);else if(p.kind==='sign')sign(sx,sy);else if(p.kind==='gift')gift(sx,sy);else if(p.kind==='poster')poster(sx,sy);else if(p.kind==='wallet')wallet(sx,sy);else if(p.kind==='urinoir')urinoir(sx,sy);else if(p.kind==='wang'||p.kind==='buik'||p.kind==='arm')blob(p.kind,sx,sy,p.dir);else person(p,sx,sy,p.dir,0)}}));
+  const ents=PEOPLE.filter(p=>here(p)&&p.kind!=='spot'&&p.kind!=='door'&&!(CH&&CH.id===p.id)).map(p=>({y:p.y*T+(p.lift?1:0),f:()=>{const sx=p.x*T-ox+(p.sway?Math.round(Math.sin(t/12)*3):0),sy=p.y*T-oy-(p.lift||0);
+      if(p.kind==='cat')cat(sx,sy,p.dir,p.color);else if(p.kind==='dog')dog(sx,sy);else if(p.kind==='sign')sign(sx,sy);else if(p.kind==='gift')gift(sx,sy);else if(p.kind==='poster')poster(sx,sy);else if(p.kind==='wallet')wallet(sx,sy);else if(p.kind==='urinoir')urinoir(sx,sy);else if(p.kind==='hamster')hamster(sx,sy,false);else if(p.kind==='wang'||p.kind==='buik'||p.kind==='arm')blob(p.kind,sx,sy,p.dir);else person(p,sx,sy,p.dir,0)}}));
+  if(CH&&CH.map===S.map)ents.push({y:CH.py+.2,f:()=>hamster(Math.round(CH.px)-ox,Math.round(CH.py)-oy,true)});
   const FP=S.follow&&PEOPLE.find(p=>p.id===S.follow);
   if(FP&&S.mode==='play'){if(!trail.length)seedTrail();const f0=trail[0];ents.push({y:f0.y+.3,f:()=>person(FP,Math.round(f0.x)-ox,Math.round(f0.y)-oy,f0.d,P.moving?((P.walk>>3)%2?2:1):0)})}
   if(M.out)PROPS.forEach(p=>ents.push({y:(p.y+p.h-1)*T-(p.kind==='schommel'||p.kind==='glijbaan'?8:0),f:()=>prop(p,p.x*T-ox,p.y*T-oy)}));
@@ -761,7 +776,7 @@ function draw(){
   for(const e of Object.values(others))if(e.map===S.map)ents.push({y:e.py+.4,f:()=>{person({look:e.look},e.px-ox,e.py-oy,e.dir,e.mv?((e.walk>>3)%2?1:2):0)}});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   if(S.mode==='play')PEOPLE.forEach(p=>{if(!here(p)||p.kind==='door'||p.kind==='spot'||p.kind==='poster'||!owes(p))return;const sx=p.x*T-ox,sy=p.y*T-oy;
-    const top=p.kind==='cat'||p.kind==='dog'?-13:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-16:p.kind==='arm'?-22:p.size==='kid'?-14:-18;bang(sx,sy+top)});
+    const top=p.kind==='cat'||p.kind==='dog'?-13:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-16:p.kind==='arm'?-22:p.kind==='hamster'?-22:p.size==='kid'?-14:-18;bang(sx,sy+top)});
   const NL=[];if(S.mode!=='title'&&S.mode!=='join'){
     if(FP&&trail[0])NL.push([nameOf(FP),Math.round(trail[0].x)-ox+8,Math.round(trail[0].y)-oy+16,'']);
     PEOPLE.forEach(p=>{if(!here(p)||!p.name||p.kind==='door'||p.kind==='sign'||p.kind==='gift'||p.kind==='poster'||p.kind==='spot')return;NL.push([nameOf(p),p.x*T-ox+8,p.y*T-oy+16,''])});
@@ -1055,9 +1070,26 @@ cut.f++;if(cut.f>=cut.c.dur){$('hc').hidden=true;const r=cut.res;cut=null;$('hud
 
 /* ---------- beweging ---------- */
 const held=[];
+/* ---------- achtervolging (gigahamster): {chase:{secs, win:[...], lose:[...]}} ---------- */
+let CH=null;
+function startChase(p,c){CH={id:p.id,map:p.map||'dorp',px:p.x*T,py:p.y*T,t0:performance.now(),secs:c.secs||20,c,wait:0,sec:-1,entry:null};questHud()}
+function stepChase(){
+  if(!CH||S.mode!=='play'||busy)return;
+  const el=(performance.now()-CH.t0)/1000,left=Math.max(0,Math.ceil(CH.secs-el));
+  if(left!==CH.sec){CH.sec=left;questHud();if(left<=5&&left>0)sfx.ok&&tone(660,.05)}
+  if(el>=CH.secs)return endChase(true);
+  if(CH.map!==S.map){if(!CH.entry)CH.entry={x:P.px,y:P.py};if(++CH.wait>75){CH.map=S.map;CH.px=CH.entry.x;CH.py=CH.entry.y;CH.wait=0;CH.entry=null}return}
+  CH.entry=null;if(el<1.5)return;                                   // even aanloop
+  const dx=P.px-CH.px,dy=P.py-CH.py,dist=Math.hypot(dx,dy),sp=1.35;  // jij loopt 2 px per beeld, de knaag 1,35
+  if(dist<10)return endChase(false);
+  CH.px+=dx/dist*sp;CH.py+=dy/dist*sp;
+}
+async function endChase(won){const c=CH.c,p=PEOPLE.find(q=>q.id===CH.id);CH=null;questHud();busy=true;held.length=0;P.moving=false;S.x=P.tx;S.y=P.ty;P.px=S.x*T;P.py=S.y*T;
+  const list=won?c.win:c.lose;speaker=p;await run(list,nameOf(p),{flags:list.filter(a=>a&&a.set).map(a=>a.set)});hideBox();busy=false;sendPos()}
 function update(){
   t++;stepOthers();
   if(S.mode!=='play')return;
+  stepChase();
   if(ROLE!=='tv'&&!P.moving&&!busy&&held.length&&fade<6){
     const d=held[held.length-1];if(S.dir!==d){S.dir=d;sendPos()}const [dx,dy]=D[d],nx=S.x+dx,ny=S.y+dy;
     if(!solid(nx,ny)){P.tx=nx;P.ty=ny;P.moving=true;$('qh').classList.remove('open');sendPos()}
@@ -1086,11 +1118,11 @@ const sfx={blip:()=>tone(660,.03,.015),sel:()=>tone(880,.05),ok:()=>{tone(523,.0
 
 /* ---------- tekstvak en menu ---------- */
 let waitA=null, menuSt=null;
-const bqWalk=(list,f)=>(list||[]).reduce((s,a)=>a&&a.beques!=null?s+a.beques:a&&a.choice?s+f(...a.choice.opt.map(o=>(o.beques||0)+bqWalk(o.then,f))):s,0);
+const bqWalk=(list,f)=>(list||[]).reduce((s,a)=>a&&a.beques!=null?s+a.beques:a&&a.choice?s+f(...a.choice.opt.map(o=>(o.beques||0)+bqWalk(o.then,f))):a&&a.chase?s+f(bqWalk(a.chase.win,f),bqWalk(a.chase.lose,f)):s,0);
 const MAXB=PEOPLE.reduce((s,p)=>s+p.talk.reduce((t,r)=>t+bqWalk(r.do,Math.max),0),0);   // maximaal haalbaar, uit de scènes berekend
 const MINB=PEOPLE.reduce((s,p)=>s+p.talk.reduce((t,r)=>t+bqWalk(r.do,Math.min),0),0);   // slechtste route als je alles doet
 const goal=()=>S.goalPct==='laag'?MINB-3:S.goalPct==='min'?MINB:S.goalPct?Math.ceil(S.goalPct*MAXB-1e-9):CONFIG.giftAt;
-const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=null&&a.label&&a.beques)out.push(a.label);if(a.choice){const o=a.choice.opt;if(o.some(x=>x.beques||bqKeys(x.then).length))out.push(a.choice.id);o.forEach(x=>bqKeys(x.then,out))}});return out};
+const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=null&&a.label&&a.beques)out.push(a.label);if(a.choice){const o=a.choice.opt;if(o.some(x=>x.beques||bqKeys(x.then).length))out.push(a.choice.id);o.forEach(x=>bqKeys(x.then,out))}if(a.chase){bqKeys(a.chase.win,out);bqKeys(a.chase.lose,out)}});return out};
 const BQK={};PEOPLE.forEach(p=>{const k=[];p.talk.forEach(r=>bqKeys(r.do,k));if(k.length)BQK[p.id]=k});
 const QST={};PEOPLE.forEach(p=>p.talk.forEach(r=>{const d=r.do||[];if(d.some(a=>a&&a.quest&&a.type==='new'))d.forEach(a=>{if(a&&a.set)(QST[p.id]=QST[p.id]||[]).push(a.set)})}));  // wie een quest geeft
 const owes=p=>(BQK[p.id]&&BQK[p.id].some(k=>!S.log.some(l=>l.id===k)))||(QST[p.id]&&QST[p.id].some(f=>!S.flags[f]));   // nog beques te halen bij deze persoon
@@ -1242,7 +1274,8 @@ function portrait(name){
   if(!p||p.kind==='sign'||p.kind==='gift'){c.hidden=true;$('box').classList.remove('has-pf');return}
   const tmp=portrait.tmp||(portrait.tmp=Object.assign(document.createElement('canvas'),{width:16,height:16}));
   const keep=g;g=tmp.getContext('2d');g.clearRect(0,0,16,16);let cx=3,cy=1;
-  const tt=t;t=0;try{if(p.kind==='wang'||p.kind==='buik'||p.kind==='arm'){c.width=c.height=20;const k=g;g=c.getContext('2d');g.clearRect(0,0,20,20);try{blob(p.kind,2,p.kind==='arm'?6:3,p.dir==='left'?'left':'down',true)}finally{g=k;g=keep;t=tt}c.hidden=false;$('box').classList.add('has-pf');return}if(p.kind==='cat'){cat(0,1,'down',p.color);cx=1;cy=1}else if(p.kind==='dog'){dog(0,1);cx=6;cy=1}else{const q=p.size==='baby'?{...p,size:'kid'}:p;person(q,0,2,'down',0);if(q.size==='kid')cy=3}}finally{g=keep;t=tt}
+  const tt=t;t=0;try{if(p.kind==='hamster'){c.width=c.height=32;const k=g;g=c.getContext('2d');g.clearRect(0,0,32,32);try{hamster(8,10,false)}finally{g=k;g=keep;t=tt}c.hidden=false;$('box').classList.add('has-pf');return}
+  if(p.kind==='wang'||p.kind==='buik'||p.kind==='arm'){c.width=c.height=20;const k=g;g=c.getContext('2d');g.clearRect(0,0,20,20);try{blob(p.kind,2,p.kind==='arm'?6:3,p.dir==='left'?'left':'down',true)}finally{g=k;g=keep;t=tt}c.hidden=false;$('box').classList.add('has-pf');return}if(p.kind==='cat'){cat(0,1,'down',p.color);cx=1;cy=1}else if(p.kind==='dog'){dog(0,1);cx=6;cy=1}else{const q=p.size==='baby'?{...p,size:'kid'}:p;person(q,0,2,'down',0);if(q.size==='kid')cy=3}}finally{g=keep;t=tt}
   const pc=c.getContext('2d');
   const put=im=>{c.width=c.height=im.naturalWidth;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0)};
   if(p.photo){const im=photoImg(p.photo);if(im.complete&&im.naturalWidth)put(im);else im.onload=()=>put(im)}
@@ -1285,7 +1318,7 @@ function questBanner(text,type){
   mirror({dlg:null,ask:null,qb:{text,type}});sfx.ok();tone(1047,.2,.03,'square',.12);sendPos();
   return new Promise(res=>setTimeout(()=>{waitA=()=>{waitA=null;q.hidden=true;mirror({qb:null});res()}},500));
 }
-function questHud(){const e=$('qh');if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open')});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){e.textContent='Quest: '+S.quest+(S.quest==='Vind alle examines'?' ('+exCount().join('/')+')':'');e.hidden=false}else e.hidden=true}
+function questHud(){const e=$('qh');if(typeof CH!=='undefined'&&CH&&!cut){if(!e.dataset.w){}e.textContent='EEN KNAAG ZIT ACHTER JE AAN! Nog '+CH.sec+' s';e.hidden=false;return}if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open')});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){e.textContent='Quest: '+S.quest+(S.quest==='Vind alle beschrijvingen'?' ('+exCount().join('/')+')':'');e.hidden=false}else e.hidden=true}
 async function giveBeques(n,label){
   hideBox();showReveal([{who:'Beloning',label,beq:n}],true);sfx.coin();S.b+=n;S.log.push({id:label,mine:label,mb:n});
   mirror({reveal:[{who:'Beloning',label,beq:n}]});sendPos();setTimeout(()=>hud(true),400);
@@ -1335,6 +1368,7 @@ async function run(list,who,ctx){
     else if(a.set)setFlag(a.set);
     else if('follow' in a){S.follow=a.follow||null;seedTrail();sendPos()}
     else if(a.as){const q=PEOPLE.find(x=>x.id===a.as);await run(a.say||[],q?nameOf(q):a.as,ctx)}
+    else if(a.chase){startChase(speaker,a.chase)}
     else if(a.goal!=null){S.goalPct=a.goal;sendPos();hud()}
     else if(a.input)await askText(a.input.q,a.input.key);
     else if(a.rename){S.names=S.names||{};S.names[a.rename.id]=S.vars[a.rename.key]||a.rename.name;sendPos()}
@@ -1352,6 +1386,7 @@ async function run(list,who,ctx){
   }
 }
 async function interact(){
+  if(CH)return;
   lastLine=null;
   const [dx,dy]=D[S.dir];let fx=S.x+dx,fy=S.y+dy;
   if(!cur().out&&(cur().grid[fy]||[])[fx]==='x'){fx+=dx;fy+=dy} // over de toonbank praten
@@ -1363,7 +1398,7 @@ async function interact(){
   if(FIRST&&p.id!==FIRST.id&&p.kind!=='sign'&&p.kind!=='spot'){await say(p.kind==='cat'||p.kind==='poster'||p.kind==='gift'?'* Eerst even naar '+FN+'.':'Ga eerst maar even naar '+FN+'.',p.kind==='cat'||p.kind==='poster'||p.kind==='gift'?'':nameOf(p));hideBox();busy=false;return}
   if(p.kind==='gift')await openGift();
   else{const rule=p.talk.find(r=>fl(r.if));if(rule)await run(rule.do,nameOf(p),{flags:rule.do.filter(a=>a&&a.set).map(a=>a.set)})}
-  if(p.examine&&!S.flags['ex_'+p.id]){setFlag('ex_'+p.id);if(S.flags.lielie_quest&&!S.flags.lielie_alles){const [k,n]=exCount();sfx.ok();await say('* Examine gevonden! ('+k+'/'+n+')')}}
+  if(p.examine&&!S.flags['ex_'+p.id]){setFlag('ex_'+p.id);if(S.flags.lielie_quest&&!S.flags.lielie_alles){const [k,n]=exCount();sfx.ok();await say('* Beschrijving gevonden! ('+k+'/'+n+')')}}
   exCheck();hideBox();busy=false;
 }
 const EXAMS=()=>PEOPLE.filter(p=>p.examine);
