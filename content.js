@@ -269,7 +269,7 @@ const PEOPLE = [
     {do:['* Knaag kijkt je hongerig aan.','* EEN KNAAG ZIT ACHTER JE AAN. ONTWIJK HEM.',
       {chase:{secs:20,
         win:[{set:'knaag_klaar'},'* Je hebt de knaag succesvol ontweken als knaagmaster.',{beques:3, label:'Knaag ontweken'}],
-        lose:[{set:'knaag_klaar'},'* Helaas, al is de Martijn nog zo snel, de knaag achterhaalt hem wel.',{beques:0, label:'Knaag ontweken'}]}}]},
+        lose:[{set:'knaag_klaar'},'* Helaas, al is de Martijn nog zo snel, de knaag achterhaalt hem wel.',{beques:0, label:'Gepakt door de knaag'}]}}]},
   ]},
   /* Lielie: arm op pootjes. Quest: vind alle examines (alles met examine:true telt mee; engine houdt de teller bij). */
   {id:'lielie', name:'Lielie', kind:'arm', x:21, y:17, dir:'down', talk:[

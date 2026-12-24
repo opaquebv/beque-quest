@@ -58,6 +58,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #cap .dk{text-shadow:-.4cqw 0 #fff,.4cqw 0 #fff,0 -.4cqw #fff,0 .4cqw #fff,.4cqw .4cqw #fff}
 #cap .lt{text-shadow:-.5cqw 0 #2a1e12,.5cqw 0 #2a1e12,0 -.5cqw #2a1e12,0 .5cqw #2a1e12,.6cqw .6cqw #2a1e12}
 #qh{position:absolute;bottom:2cqw;left:50%;transform:translateX(-50%);max-width:88cqw;background:#10201f;color:#fff3c0;border:.5cqw solid #d4af37;border-radius:1.2cqw;padding:.6cqw 2.4cqw;font-size:3.8cqw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer}
+#qh.chase{bottom:auto;top:11cqw;background:#5a1010;border-color:#ff6a4a;color:#fff;font-size:3.4cqw;max-width:none;overflow:visible}
 #qh.open{white-space:normal;width:84cqw;box-sizing:border-box;text-align:center;line-height:1.3}
 :has(> #box:not([hidden])) > #qh,:has(> #menu:not([hidden])) > #qh,:has(> #qb:not([hidden])) > #qh,:has(> #end:not([hidden])) > #qh,:has(> #end:not([hidden])) > #hud{display:none!important}
 #qb{position:absolute;left:8cqw;right:8cqw;top:0;bottom:0;margin:auto 0;height:fit-content;max-height:92%;box-sizing:border-box;background:#1f3a3a;color:#fff;border:.8cqw solid #d4af37;border-radius:2cqw;padding:3cqw 4cqw;text-align:center;display:grid;gap:1.4cqw;box-shadow:0 0 0 .8cqw #2a1e12;animation:rise .4s both}
@@ -230,7 +231,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 </main>
 <details class="info" hidden><summary>Ontwerp-info</summary><div id="info"></div></details>
 
-<script src="content.js?v=261224121820"></script>
+<script src="content.js?v=261224122000"></script>
 <script>
 {
 /* =========================================================
@@ -393,7 +394,7 @@ const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
 const PID = ROLE==='martijn' ? 'martijn' : ME;
-const BUILD='261224121820'; // de live site zet hier een versienummer neer
+const BUILD='261224122000'; // de live site zet hier een versienummer neer
 function checkUpdate(){ // telefoons met een oude versie in de cache laden vanzelf de nieuwste
   if(BUILD==='dev'||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -1146,10 +1147,10 @@ const bqWalk=(list,f)=>(list||[]).reduce((s,a)=>a&&a.beques!=null?s+a.beques:a&&
 const MAXB=PEOPLE.reduce((s,p)=>s+p.talk.reduce((t,r)=>t+bqWalk(r.do,Math.max),0),0);   // maximaal haalbaar, uit de scènes berekend
 const MINB=PEOPLE.reduce((s,p)=>s+p.talk.reduce((t,r)=>t+bqWalk(r.do,Math.min),0),0);   // slechtste route als je alles doet
 const goal=()=>S.goalPct==='laag'?MINB-3:S.goalPct==='min'?MINB:S.goalPct?Math.ceil(S.goalPct*MAXB-1e-9):CONFIG.giftAt;
-const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=null&&a.label&&a.beques)out.push(a.label);if(a.choice){const o=a.choice.opt;if(o.some(x=>x.beques||bqKeys(x.then).length))out.push(a.choice.id)}if(a.chase){bqKeys(a.chase.win,out);bqKeys(a.chase.lose,out)}});return out};
+const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=null&&a.label&&a.beques)out.push(a.label);if(a.choice){const o=a.choice.opt;if(o.some(x=>x.beques||bqKeys(x.then).length))out.push(a.choice.id)}if(a.chase){const f=(a.chase.win||[]).find(x=>x&&x.set);if(f)out.push('flag:'+f.set);else bqKeys(a.chase.win,out)}});return out};
 const BQK={};PEOPLE.forEach(p=>{const k=[];p.talk.forEach(r=>bqKeys(r.do,k));if(k.length)BQK[p.id]=k});
 const QST={};PEOPLE.forEach(p=>p.talk.forEach(r=>{const d=r.do||[];if(d.some(a=>a&&a.quest&&a.type==='new'))d.forEach(a=>{if(a&&a.set)(QST[p.id]=QST[p.id]||[]).push(a.set)})}));  // wie een quest geeft
-const owes=p=>(BQK[p.id]&&BQK[p.id].some(k=>!S.log.some(l=>l.id===k)))||(QST[p.id]&&QST[p.id].some(f=>!S.flags[f]));   // nog beques te halen bij deze persoon
+const owes=p=>(BQK[p.id]&&BQK[p.id].some(k=>k.startsWith('flag:')?!S.flags[k.slice(5)]:!S.log.some(l=>l.id===k)))||(QST[p.id]&&QST[p.id].some(f=>!S.flags[f]));   // nog beques te halen bij deze persoon
 function bang(sx,sy){const b=Math.round(Math.sin(t/8)*1.5),x=sx+6,y=sy+b;R(x,y,4,9,'#2a1e12');R(x,y+10,4,4,'#2a1e12');R(x+1,y+1,2,7,'#ffd84a');R(x+1,y+11,2,2,'#ffd84a')}
 const tpl=x=>String(x).replace(/\{(\w+)\}/g,(m,k)=>k==='doel'?goal():k==='max'?MAXB:(S.vars&&S.vars[k])||m);
 const nameOf=p=>(S.names&&S.names[p.id])||p.name||'';
@@ -1342,7 +1343,7 @@ function questBanner(text,type){
   mirror({dlg:null,ask:null,qb:{text,type}});sfx.ok();tone(1047,.2,.03,'square',.12);sendPos();
   return new Promise(res=>setTimeout(()=>{waitA=()=>{waitA=null;q.hidden=true;mirror({qb:null});res()}},500));
 }
-function questHud(){const e=$('qh');if(typeof CH!=='undefined'&&CH&&!cut){if(!e.dataset.w){}e.textContent='EEN KNAAG ZIT ACHTER JE AAN! Nog '+CH.sec+' s';e.hidden=false;return}if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open')});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){e.textContent='Quest: '+S.quest+(S.quest==='Vind alle beschrijvingen'?' ('+exCount().join('/')+')':'');e.hidden=false}else e.hidden=true}
+function questHud(){const e=$('qh');if(typeof CH!=='undefined'&&CH&&!cut){if(!e.dataset.w){}e.textContent='EEN KNAAG ZIT ACHTER JE AAN! Nog '+CH.sec+' s';e.classList.add('chase');e.hidden=false;return}e.classList.remove('chase');if(!e.dataset.w){e.dataset.w=1;e.addEventListener('click',ev=>{ev.stopPropagation();unlock();e.classList.toggle('open')});e.addEventListener('pointerdown',ev=>ev.stopPropagation())}if(S.quest&&!cut){e.textContent='Quest: '+S.quest+(S.quest==='Vind alle beschrijvingen'?' ('+exCount().join('/')+')':'');e.hidden=false}else e.hidden=true}
 async function giveBeques(n,label){
   hideBox();showReveal([{who:'Beloning',label,beq:n}],true);sfx.coin();S.b+=n;S.log.push({id:label,mine:label,mb:n});
   mirror({reveal:[{who:'Beloning',label,beq:n}]});sendPos();setTimeout(()=>hud(true),400);
