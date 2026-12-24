@@ -218,7 +218,7 @@ const PEOPLE = [
       ]}},
       {set:'mama_klaar'}]},
   ]},
-  {id:'winkel', name:'Winkelier', map:'winkel', x:6, y:3, dir:'down', look:{shirt:'#3f7fd0',hair:'#6b4a2b',pants:'#2f3b52'}, talk:[
+  {id:'winkel', name:'Winkelier', map:'winkel', x:7, y:3, dir:'down', look:{shirt:'#3f7fd0',hair:'#6b4a2b',pants:'#2f3b52'}, talk:[
     {if:['snoepjes'], do:['Doe Loki de groeten!']},
     {if:['portemonnee'], do:['Daar ben je weer!','> Nu mét portemonnee.','* Je betaalt 2 euro 50 voor premium diva-snoepjes.',{set:'snoepjes'},{quest:'Geef de snoepjes aan Loki', type:'update'}]},
     {if:['loki_geen_geld'], do:['Ik leg de snoepjes wel even apart, hoor.']},
