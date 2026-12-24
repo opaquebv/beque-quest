@@ -93,6 +93,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #menu button{display:flex;gap:1.6cqw;align-items:center;text-align:left;background:none;border:0;border-radius:1.2cqw;padding:1cqw 1.6cqw;color:inherit;font-size:4.2cqw;min-height:9cqw}
 #menu button i{font-style:normal;width:5.4cqw;height:5.4cqw;border-radius:50%;background:#2a1e12;color:#fff;display:grid;place-items:center;font-size:3.2cqw;flex:none}
 #menu button.sel{background:#f4b42c}
+.kl{display:inline-block;width:.9em;height:.9em;border-radius:.2em;border:.15em solid #2a1e12;margin-right:.4em;vertical-align:-.1em}
 #menu ul.lijst{margin:0 0 .6cqw;padding:.6cqw 1.4cqw .8cqw 5.4cqw;font-size:3.6cqw;font-weight:700;line-height:1.3;border-bottom:.4cqw dashed #c9b88a}#menu ul.lijst li::marker{content:'✓ ';color:#3a8a3a}
 #menu.lang{left:1.6cqw;max-width:none;gap:.3cqw;padding:1cqw}#menu.lang button{font-size:3.5cqw;min-height:0;padding:.8cqw 1.4cqw;line-height:1.25}#menu.lang h4.q{font-size:3.6cqw;max-width:none}
 #menu.zaal{border-color:#0d3150;box-shadow:inset 0 0 0 .6cqw #9fd6ff}
@@ -374,7 +375,7 @@ const ROOT = 'beque-9k4tq';   // moet gelijk zijn aan de naam in je Firebase-reg
 const ROLE = (location.hash.slice(1).toLowerCase()) || 'martijn'; // tv | martijn | zaal
 const ROOM = new URLSearchParams(location.search).get('room') || 'feest';
 const ME = (()=>{try{let v=localStorage.getItem('bq-id');if(!v){v=Math.random().toString(36).slice(2,9);localStorage.setItem('bq-id',v)}return v}catch(e){return Math.random().toString(36).slice(2,9)}})();
-const SHIRTS=['#e8553f','#4f7ad0','#4f9a5a','#8a5fb8','#e0893a','#d94f6a','#3fae8a','#c9a227','#5a5a8a','#ff8fb0','#2fa0b0','#9a6a3a'];
+const SHIRTS=['#e8553f','#4f9a5a','#8a5fb8','#e0893a','#d94f6a','#3fae8a','#c9a227','#ff8fb0','#9a6a3a','#e8e2d0','#b8d84a','#c0392b']; // geen blauw: dat is Martijns trui
 const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
@@ -414,9 +415,9 @@ function sendPos(){
 }
 function zaalAvg(){const v=Object.values(PL).filter(d=>d&&!d.hero).map(d=>+d.b||0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null}
 function heroB(){return ROLE==='martijn'?S.b:(PL.martijn?+PL.martijn.b||0:0)}
-function lbRows(){return Object.entries(PL).filter(([,d])=>d).map(([id,d])=>({id,name:String(d.name||'?').slice(0,12),b:+d.b||0,hero:!!d.hero,end:!!d.end})).sort((a,b)=>b.b-a.b||(a.hero?-1:1))}
+function lbRows(){return Object.entries(PL).filter(([,d])=>d).map(([id,d])=>({id,name:String(d.name||'?').slice(0,12),b:+d.b||0,hero:!!d.hero,end:!!d.end,col:d.hero?HERO_LOOK.shirt:SHIRTS[(+d.c||0)%SHIRTS.length]})).sort((a,b)=>b.b-a.b||(a.hero?-1:1))}
 function fillLB(ol,max){ol.innerHTML='';lbRows().slice(0,max||99).forEach((r,i)=>{const li=document.createElement('li');if(r.hero)li.className='hero';if(r.id===PID&&ROLE!=='tv')li.classList.add('me');
-  const a=document.createElement('span'),b=document.createElement('b');a.textContent=(i+1)+'. '+r.name+(r.id===PID&&ROLE!=='tv'?' (jij)':'')+(r.end?' ✓':'');b.textContent=fmt(r.b);li.append(a,b);ol.append(li)})}
+  const a=document.createElement('span'),b=document.createElement('b');a.textContent=(i+1)+'. '+r.name+(r.id===PID&&ROLE!=='tv'?' (jij)':'')+(r.end?' ✓':'');b.textContent=fmt(r.b);const dot=document.createElement('i');dot.className='kl';dot.style.background=r.col;a.prepend(dot);li.append(a,b);ol.append(li)})}
 function openLB(){fillLB($('lbl'));const a=zaalAvg();$('lba').textContent='Zaal gemiddeld: '+(a==null?'nog niemand':fmt(a)+' beques')+' · '+CONFIG.hero+': '+fmt(heroB());$('lb').hidden=false}function mirror(patch){Object.assign(UI,patch,{b:S.b,flags:S.flags,names:S.names||{},quest:S.quest||null});if(ROLE==='martijn'&&net)net.set('m/ui',UI)}
 function upsertOther(id,d,look,name){
   if(!d){delete others[id];return}
@@ -752,8 +753,8 @@ function draw(){
   const NL=[];if(S.mode!=='title'&&S.mode!=='join'){
     if(FP&&trail[0])NL.push([nameOf(FP),Math.round(trail[0].x)-ox+8,Math.round(trail[0].y)-oy+16,'']);
     PEOPLE.forEach(p=>{if(!here(p)||!p.name||p.kind==='door'||p.kind==='sign'||p.kind==='gift'||p.kind==='poster'||p.kind==='spot')return;NL.push([nameOf(p),p.x*T-ox+8,p.y*T-oy+16,''])});
-    if(ROLE==='zaal'&&selfName())NL.push([selfName(),P.px-ox+8,P.py-oy+16,ROLE==='tv'?'h':'me']);
-    for(const e of Object.values(others))if(e.map===S.map&&e.name&&e.name!==CONFIG.hero)NL.push([e.name,e.px-ox+8,e.py-oy+16,e.name===CONFIG.hero?'h':'']);}
+    if(ROLE==='zaal'&&selfName())NL.push([selfName(),P.px-ox+8,P.py-oy-7,'me']);   // spelers: naam boven het hoofd
+    for(const e of Object.values(others))if(e.map===S.map&&e.name&&e.name!==CONFIG.hero)NL.push([e.name,e.px-ox+8,e.py-oy-7,'']);}
   {const placed=[];NL.sort((a,b)=>a[2]-b[2]||a[1]-b[1]).forEach(n=>{const w=String(n[0]).length*3.4+3;let k=0;
     while(k<4&&placed.some(q=>Math.abs(q[1]-n[1])<(q.w+w)/2&&Math.abs(q[2]-n[2])<6.5)){n[2]+=6.5;k++}n.w=w;placed.push(n)})}
   const nh=NL.filter(n=>n[1]>-20&&n[1]<W+20&&n[2]>0&&n[2]<H+4).map(n=>`<div class="${n[3]}" style="left:${(n[1]/2.4).toFixed(1)}cqw;top:${(n[2]/2.4).toFixed(1)}cqw">${String(n[0]).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}</div>`).join('');
