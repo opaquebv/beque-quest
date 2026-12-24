@@ -233,7 +233,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 </main>
 <details class="info" hidden><summary>Ontwerp-info</summary><div id="info"></div></details>
 
-<script src="content.js?v=261224123359"></script>
+<script src="content.js?v=261224124150"></script>
 <script>
 {
 /* =========================================================
@@ -396,12 +396,13 @@ const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
 const PID = ROLE==='martijn' ? 'martijn' : ME;
-const BUILD='261224123359'; // de live site zet hier een versienummer neer
+const BUILD='261224124150'; // de live site zet hier een versienummer neer
 function checkUpdate(){ // telefoons met een oude versie in de cache laden vanzelf de nieuwste
   if(BUILD==='dev'||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
     if(m&&m[1]!==BUILD){const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u)}}).catch(()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+const ulName=n=>/ullie$/i.test(n)?n:n+'ullie';   // iedereen in de zaal is een ullie
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const others={};
 function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
@@ -437,7 +438,7 @@ function sendPos(){
 }
 function zaalAvg(){const v=Object.values(PL).filter(d=>d&&!d.hero).map(d=>+d.b||0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null}
 function heroB(){return ROLE==='martijn'?S.b:(PL.martijn?+PL.martijn.b||0:0)}
-function lbRows(){return Object.entries(PL).filter(([,d])=>d).map(([id,d])=>({id,name:String(d.name||'?').slice(0,12),b:+d.b||0,hero:!!d.hero,end:!!d.end,col:d.hero?HERO_LOOK.shirt:SHIRTS[(+d.c||0)%SHIRTS.length]})).sort((a,b)=>b.b-a.b||(a.hero?-1:1))}
+function lbRows(){return Object.entries(PL).filter(([,d])=>d).map(([id,d])=>({id,name:String(d.name||'?').slice(0,18),b:+d.b||0,hero:!!d.hero,end:!!d.end,col:d.hero?HERO_LOOK.shirt:SHIRTS[(+d.c||0)%SHIRTS.length]})).sort((a,b)=>b.b-a.b||(a.hero?-1:1))}
 function fillLB(ol,max){ol.innerHTML='';lbRows().slice(0,max||99).forEach((r,i)=>{const li=document.createElement('li');if(r.hero)li.className='hero';if(r.id===PID&&ROLE!=='tv')li.classList.add('me');
   const a=document.createElement('span'),b=document.createElement('b');a.textContent=(i+1)+'. '+r.name+(r.id===PID&&ROLE!=='tv'?' (jij)':'')+(r.end?' ✓':'');b.textContent=fmt(r.b);const dot=document.createElement('i');dot.className='kl';dot.style.background=r.col;a.prepend(dot);li.append(a,b);ol.append(li)})}
 function openLB(){fillLB($('lbl'));const a=zaalAvg();$('lba').textContent='Zaal gemiddeld: '+(a==null?'nog niemand':fmt(a)+' beques')+' · '+CONFIG.hero+': '+fmt(heroB());$('lb').hidden=false}function mirror(patch){Object.assign(UI,patch,{b:S.b,flags:S.flags,names:S.names||{},quest:S.quest||null});if(ROLE==='martijn'&&net)net.set('m/ui',UI)}
@@ -1553,7 +1554,7 @@ function boot(data){
   let mx=0,mn=0;PEOPLE.forEach(p=>p.talk.forEach(r=>{mx+=walk(r.do,Math.max);mn+=walk(r.do,Math.min)}));const ch={length:nch/2};
   $('info').textContent=`${ch.length} keuzes · maximaal ${mx} beques · minimaal ${mn} · cadeau bij ${CONFIG.giftAt} (na Lucifer: eerlijk ${MINB} = slechtste route, ontkennen ${Math.ceil(.8*MAXB)} = 80% van ${MAXB}).`;
   if(ROLE==='tv'){$('title').hidden=true;$('lobby').hidden=false;$('lq').textContent=CONFIG.question;S.mode='play';$('hud').hidden=false;hud()}
-  if(ROLE==='zaal'){const mi=ls.get('bq-me');if(mi&&mi.name){ME_INFO=mi}else{$('title').hidden=true;$('join').hidden=false}}
+  if(ROLE==='zaal'){const mi=ls.get('bq-me');if(mi&&mi.name){mi.name=ulName(mi.name);ls.set('bq-me',mi);ME_INFO=mi}else{$('title').hidden=true;$('join').hidden=false}}
   initNet().then(setupNet);
   fitH();requestAnimationFrame(loop);
 }
@@ -1592,7 +1593,7 @@ function applyUI(u){
 }
 function renderVote(){}
 $('join').addEventListener('submit',e=>{
-  e.preventDefault();unlock();const name=$('jn').value.trim().slice(0,12)||'Gast';
+  e.preventDefault();unlock();const name=ulName($('jn').value.trim().slice(0,12)||'Gast');
   ME_INFO={name,c:Math.floor(Math.random()*SHIRTS.length)};ls.set('bq-me',ME_INFO);
   $('join').hidden=true;$('title').hidden=false;
   if(net)net.leave('p/'+ME);sendPos();
