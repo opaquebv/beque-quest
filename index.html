@@ -1080,7 +1080,8 @@ const MINB=PEOPLE.reduce((s,p)=>s+p.talk.reduce((t,r)=>t+bqWalk(r.do,Math.min),0
 const goal=()=>S.goalPct==='laag'?MINB-3:S.goalPct==='min'?MINB:S.goalPct?Math.ceil(S.goalPct*MAXB-1e-9):CONFIG.giftAt;
 const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=null&&a.label&&a.beques)out.push(a.label);if(a.choice){const o=a.choice.opt;if(o.some(x=>x.beques||bqKeys(x.then).length))out.push(a.choice.id);o.forEach(x=>bqKeys(x.then,out))}});return out};
 const BQK={};PEOPLE.forEach(p=>{const k=[];p.talk.forEach(r=>bqKeys(r.do,k));if(k.length)BQK[p.id]=k});
-const owes=p=>BQK[p.id]&&BQK[p.id].some(k=>!S.log.some(l=>l.id===k));   // nog beques te halen bij deze persoon
+const QST={};PEOPLE.forEach(p=>p.talk.forEach(r=>{const d=r.do||[];if(d.some(a=>a&&a.quest&&a.type==='new'))d.forEach(a=>{if(a&&a.set)(QST[p.id]=QST[p.id]||[]).push(a.set)})}));  // wie een quest geeft
+const owes=p=>(BQK[p.id]&&BQK[p.id].some(k=>!S.log.some(l=>l.id===k)))||(QST[p.id]&&QST[p.id].some(f=>!S.flags[f]));   // nog beques te halen bij deze persoon
 function bang(sx,sy){const b=Math.round(Math.sin(t/8)*1.5),x=sx+6,y=sy+b;R(x,y,4,9,'#2a1e12');R(x,y+10,4,4,'#2a1e12');R(x+1,y+1,2,7,'#ffd84a');R(x+1,y+11,2,2,'#ffd84a')}
 const tpl=x=>String(x).replace(/\{(\w+)\}/g,(m,k)=>k==='doel'?goal():k==='max'?MAXB:(S.vars&&S.vars[k])||m);
 const nameOf=p=>(S.names&&S.names[p.id])||p.name||'';
