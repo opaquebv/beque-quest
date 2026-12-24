@@ -66,6 +66,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #qb p{margin:0;font-size:5.2cqw;line-height:1.25;font-weight:600}
 #qb .hint{font-size:3.6cqw;opacity:.8;animation:blink 1s steps(2) infinite}
 #qb.qb-done{background:#2f5a2a}
+#qb.qb-alles{background:#2f5a2a}
 .r-tv #qb .hint{display:none}
 #lb{position:absolute;inset:3cqw;background:#fffbea;color:#2a1e12;border:.8cqw solid #2a1e12;border-radius:2cqw;padding:2.4cqw 3.4cqw;display:grid;grid-template-rows:auto 1fr auto auto;gap:1cqw;overflow:hidden}
 #lb h3{margin:0;font-size:5cqw;color:#7a5a20}
@@ -125,6 +126,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #end .tot .rk{display:block;font-style:normal;font-weight:700;margin-top:.4cqw;background:#2a1e12;color:#ffd84a;border-radius:1cqw;padding:0 1cqw}
 #end p{margin:0;font-size:3.8cqw;max-width:86cqw}
 #end button{justify-self:center;background:#f4b42c;color:#2a1e12;border:.6cqw solid #2a1e12;border-radius:2cqw;padding:.8cqw 4cqw;font-size:3.6cqw;font-weight:700;min-height:0}
+#end .eb{display:flex;gap:2cqw;justify-content:center}
 #lobby{position:absolute;inset:0;background:#10403bee;display:grid;place-content:center;justify-items:center;text-align:center;gap:1.6cqw;padding:3cqw}
 #lobby .kick{margin:0;background:#2a1e12;color:#fff;font-weight:700;font-size:3.6cqw;padding:.3cqw 2cqw;border-radius:1.2cqw}
 #lobby h1{margin:0;font-size:7.4cqw;line-height:1;color:#ffd86a;text-shadow:.6cqw .6cqw 0 #2a1e12}
@@ -231,7 +233,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 </main>
 <details class="info" hidden><summary>Ontwerp-info</summary><div id="info"></div></details>
 
-<script src="content.js?v=261224122721"></script>
+<script src="content.js?v=261224123359"></script>
 <script>
 {
 /* =========================================================
@@ -394,7 +396,7 @@ const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
 const PID = ROLE==='martijn' ? 'martijn' : ME;
-const BUILD='261224122721'; // de live site zet hier een versienummer neer
+const BUILD='261224123359'; // de live site zet hier een versienummer neer
 function checkUpdate(){ // telefoons met een oude versie in de cache laden vanzelf de nieuwste
   if(BUILD==='dev'||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -535,6 +537,7 @@ const GUIDES=[
   // Lielie: alle examines vinden (elk ding met examine:true in content.js), daarna terug naar Lielie
   ...PEOPLE.filter(p=>p.examine).map(p=>({id:p.id,if:['lielie_quest','!lielie_alles','!ex_'+p.id]})),
   {id:'lielie',if:['lielie_alles','!lielie_klaar']},
+  {id:'cadeau',if:['alles_klaar']},   // alles gedaan: pijl naar de kist
 ];
 const guideTarget=()=>{const F=firstStep();if(F)return F;const ok=GUIDES.filter(gd=>fl(gd.if));if(!ok.length)return null;
   // lopen er meerdere quests tegelijk: wijs naar de quest waar je het laatst iets in deed (net als de questregel)
@@ -1103,7 +1106,7 @@ function stepChase(){
   CH.px+=dx/dist*sp;CH.py+=dy/dist*sp;
 }
 async function endChase(won){const c=CH.c,p=PEOPLE.find(q=>q.id===CH.id);CH=null;questHud();busy=true;held.length=0;P.moving=false;S.x=P.tx;S.y=P.ty;P.px=S.x*T;P.py=S.y*T;
-  const list=won?c.win:c.lose;speaker=p;await run(list,nameOf(p),{flags:list.filter(a=>a&&a.set).map(a=>a.set)});await kistCheck();hideBox();busy=false;sendPos()}
+  const list=won?c.win:c.lose;speaker=p;await run(list,nameOf(p),{flags:list.filter(a=>a&&a.set).map(a=>a.set)});await allCheck();await kistCheck();hideBox();busy=false;sendPos()}
 function update(){
   t++;stepOthers();
   if(S.mode!=='play')return;
@@ -1342,8 +1345,8 @@ function setQuest(chain,text){ // meerdere quests tegelijk: per keten de huidige
   S.qo=S.qo.filter(c=>S.qs[c]);S.quest=S.qo.length?S.qs[S.qo[S.qo.length-1]]:null}
 function questBanner(text,type,chain){
   text=tpl(text);
-  const T={new:'QUEST ONTVANGEN',update:'QUEST BIJGEWERKT',done:'QUEST VOLTOOID',kist:'DE KIST IS OPEN!'};
-  if(type!=='kist')setQuest(chain||'main',type==='done'?null:text);questHud();hideBox();
+  const T={new:'QUEST ONTVANGEN',update:'QUEST BIJGEWERKT',done:'QUEST VOLTOOID',kist:'DE KIST IS OPEN!',alles:'ALLE BEQUES VERZAMELD!'};
+  if(type!=='kist'&&type!=='alles')setQuest(chain||'main',type==='done'?null:text);questHud();hideBox();
   const q=$('qb');q.querySelector('h4').textContent=T[type]||T.update;q.querySelector('p').textContent=text;q.className='qb-'+type;q.hidden=false;
   mirror({dlg:null,ask:null,qb:{text,type}});sfx.ok();tone(1047,.2,.03,'square',.12);sendPos();
   return new Promise(res=>setTimeout(()=>{waitA=()=>{waitA=null;q.hidden=true;mirror({qb:null});res()}},500));
@@ -1431,8 +1434,14 @@ async function interact(){
   if(p.kind==='gift')await openGift();
   else{const rule=p.talk.find(r=>fl(r.if));if(rule)await run(rule.do,nameOf(p),{flags:rule.do.filter(a=>a&&a.set).map(a=>a.set)})}
   if(p.examine&&!S.flags['ex_'+p.id]){setFlag('ex_'+p.id);if(S.flags.lielie_quest&&!S.flags.lielie_alles){const [k,n]=exCount();sfx.ok();await say('* Beschrijving gevonden! ('+k+'/'+n+')')}}
-  exCheck();await kistCheck();hideBox();busy=false;
+  exCheck();await allCheck();await kistCheck();hideBox();busy=false;
 }
+async function allCheck(){ // iedereen gesproken en alle quests af: Martijn naar de kist, zaal naar het eindscherm
+  if(S.flags.alles_klaar||S.mode!=='play'||!S.goalPct)return;
+  if(PEOPLE.some(p=>p.kind!=='gift'&&owes(p))||(S.qo&&S.qo.some(c=>c!=='kist')))return;
+  setFlag('alles_klaar');setFlag('kist_melding');sendPos();
+  if(ROLE==='martijn'){await questBanner('Ga naar de kist op het dorpsplein en open hem.','alles');setQuest('kist','Open de kist op het dorpsplein');questHud()}
+  else{await questBanner('Bekijk hoe goed jij Martijn bent.','alles');setTimeout(()=>{if(S.mode==='play')ending()},250)}}
 async function kistCheck(){ // één keer een melding zodra je genoeg beques hebt (na de Lucifer-keuze)
   if(!S.goalPct||S.flags.kist_melding||S.b<goal())return;setFlag('kist_melding');sendPos();
   await questBanner('Je hebt voldoende beques behaald. Maar een echte Graff maakt het spel af (<- gedicht).','kist');questHud()}
@@ -1450,7 +1459,7 @@ async function openGift(){
     await say('* Een zware kist, helemaal dichtgebonden met ijzeren kettingen.');
     await say('* Op het hangslot staat: '+goal()+' beques.');
     await say('* Je hebt er nu '+S.b+'. Nog '+(goal()-S.b)+' te gaan!');return}
-  setFlag('kist_melding');
+  setFlag('kist_melding');setQuest('kist',null);
   await say('* KRAK! De kettingen springen los en kletteren op de stenen.');
   await say('* Het deksel van de kist gaat langzaam open...');if(ROLE==='martijn'&&CONFIG.giftCode)await say('* In de kist ligt een briefje. Er staat: '+CONFIG.giftCode);
   hideBox();ending();
@@ -1458,13 +1467,13 @@ async function openGift(){
 function confettiBurst(){for(let i=0;i<140;i++)confetti.push({x:Math.random()*W,y:-Math.random()*80,vx:(Math.random()-.5)*.8,vy:Math.random(),c:['#ffd84a','#e8553f','#8fd0ff','#ff8fb0','#a8e05a'][i%5]})}
 function showEnd(d,btn){
   const e=$('end');
-  e.innerHTML=`<h2>De kist is open!</h2><div class="tot"><div><small></small><b></b>beques${d.rank?'<em class="rk"></em>':''}</div><div class="z"><small></small><b></b>beques</div></div><p class="v"></p><ol></ol><p class="g"></p>${d.hero&&CONFIG.giftCode?'<p class="code"></p>':''}${btn?'<button id="again">Nog een keer</button>':''}`;
+  e.innerHTML=`<h2>De kist is open!</h2><div class="tot"><div><small></small><b></b>beques${d.rank?'<em class="rk"></em>':''}</div><div class="z"><small></small><b></b>beques</div></div><p class="v"></p><ol></ol><p class="g"></p>${d.hero&&CONFIG.giftCode?'<p class="code"></p>':''}${btn?'<div class="eb">'+(net?'<button id="lbEnd">Leaderboard</button>':'')+'<button id="again">Nog een keer</button></div>':''}`;
   const sm=e.querySelectorAll('small'),bs=e.querySelectorAll('.tot b');
   sm[0].textContent=d.meName;bs[0].textContent=fmt(d.b);sm[1].textContent=d.otherName;bs[1].textContent=d.other==null?'–':fmt(d.other);
   if(d.other==null)e.querySelector('.tot .z').remove();const rk=e.querySelector('.rk');if(rk)rk.textContent=d.rank;
   e.querySelector('.v').textContent=d.verdict;e.querySelector('.g').textContent=d.hero?CONFIG.giftText:'';const cd=e.querySelector('.code');if(cd)cd.textContent=CONFIG.giftCode;
   if(net&&lbRows().length>1)fillLB(e.querySelector('ol'),8);else e.querySelector('ol').remove();
-  e.hidden=false;if(btn)$('again').onclick=()=>reset();
+  e.hidden=false;if(btn){$('again').onclick=()=>reset();const lb=$('lbEnd');if(lb)lb.onclick=ev=>{ev.stopPropagation();openLB()}}
 }
 function ending(){
   S.mode='end';sfx.fan();confettiBurst();sendPos();
