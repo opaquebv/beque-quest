@@ -234,7 +234,7 @@ html,body{touch-action:manipulation}
 </main>
 <details class="info" hidden><summary>Ontwerp-info</summary><div id="info"></div></details>
 
-<script src="content.js?v=261224125106"></script>
+<script src="content.js?v=261224125336"></script>
 <script>
 {
 /* =========================================================
@@ -397,7 +397,7 @@ const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
 const PID = ROLE==='martijn' ? 'martijn' : ME;
-const BUILD='261224125106'; // de live site zet hier een versienummer neer
+const BUILD='261224125336'; // de live site zet hier een versienummer neer
 function checkUpdate(){ // telefoons met een oude versie in de cache laden vanzelf de nieuwste
   if(BUILD==='dev'||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -432,9 +432,11 @@ async function initNet(){
     catch(e){$('net').hidden=false;$('net').textContent='Geen verbinding met de live server'}}
   try{net=localNet()}catch(e){net=null}
 }
+function saveNow(){if(ROLE!=='tv'&&S&&(S.mode==='play'||S.mode==='end'))ls.set('bq-save-'+ROLE+'-'+ROOM,{S})}
+addEventListener('pagehide',()=>saveNow());document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});setInterval(()=>saveNow(),5000);   // voortgang altijd bewaard: bij sluiten, wegklikken en elke 5 s
 function sendPos(){
   if(ROLE==='tv')return;
-  if(S.mode==='play'||S.mode==='end')ls.set('bq-save-'+ROLE+'-'+ROOM,{S});
+  saveNow();
   if(!net||(ROLE==='zaal'&&!ME_INFO))return;
   const d={map:S.map,x:P.moving?P.tx:S.x,y:P.moving?P.ty:S.y,dir:S.dir,b:S.b,end:S.mode==='end',hero:ROLE==='martijn',
     name:ROLE==='martijn'?CONFIG.hero:ME_INFO.name,c:ROLE==='martijn'?-1:ME_INFO.c};
@@ -1548,7 +1550,7 @@ function boot(data){
   S=Object.assign(fresh(),(ROLE==='martijn'&&data&&data.S)||(sv&&sv.S)||{});
   if(!S.gid)S.gid=Math.random().toString(36).slice(2,7);
   if(!S.map||!MAPS[S.map]){S.map='dorp'}
-  if(S.mode==='end'){S.mode='play'}
+  const wasEnd=S.mode==='end';if(wasEnd){S.mode='play'}
   place();
   $('tt').textContent=CONFIG.title;$('tq').textContent=CONFIG.question;
   if(S.mode==='play'){$('title').hidden=true;$('hud').hidden=false;hud()}
@@ -1559,7 +1561,7 @@ function boot(data){
   $('info').textContent=`${ch.length} keuzes · maximaal ${mx} beques · minimaal ${mn} · cadeau bij ${CONFIG.giftAt} (na Lucifer: eerlijk ${MINB} = slechtste route, ontkennen ${Math.ceil(.8*MAXB)} = 80% van ${MAXB}).`;
   if(ROLE==='tv'){$('title').hidden=true;$('lobby').hidden=false;$('lq').textContent=CONFIG.question;S.mode='play';$('hud').hidden=false;hud()}
   if(ROLE==='zaal'){const mi=ls.get('bq-me');if(mi&&mi.name){mi.name=ulName(mi.name);ls.set('bq-me',mi);ME_INFO=mi}else{$('title').hidden=true;$('join').hidden=false}}
-  initNet().then(setupNet);
+  initNet().then(setupNet).then(()=>{if(wasEnd&&S.mode==='play')setTimeout(()=>ending(),300)});   // na herladen: eindscherm terug
   fitH();requestAnimationFrame(loop);
 }
 function setupNet(){
