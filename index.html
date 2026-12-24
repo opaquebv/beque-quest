@@ -749,7 +749,7 @@ function draw(){
   for(const e of Object.values(others))if(e.map===S.map)ents.push({y:e.py+.4,f:()=>{person({look:e.look},e.px-ox,e.py-oy,e.dir,e.mv?((e.walk>>3)%2?1:2):0)}});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   if(S.mode==='play')PEOPLE.forEach(p=>{if(!here(p)||p.kind==='door'||p.kind==='spot'||p.kind==='poster'||!owes(p))return;const sx=p.x*T-ox,sy=p.y*T-oy;
-    const top=p.kind==='cat'||p.kind==='dog'?-6:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-8:p.size==='kid'?-14:-18;bang(sx,sy+top)});
+    const top=p.kind==='cat'||p.kind==='dog'?-13:p.kind==='poster'||p.kind==='urinoir'?-12:p.kind==='wang'||p.kind==='buik'?-16:p.size==='kid'?-14:-18;bang(sx,sy+top)});
   const NL=[];if(S.mode!=='title'&&S.mode!=='join'){
     if(FP&&trail[0])NL.push([nameOf(FP),Math.round(trail[0].x)-ox+8,Math.round(trail[0].y)-oy+16,'']);
     PEOPLE.forEach(p=>{if(!here(p)||!p.name||p.kind==='door'||p.kind==='sign'||p.kind==='gift'||p.kind==='poster'||p.kind==='spot')return;NL.push([nameOf(p),p.x*T-ox+8,p.y*T-oy+16,''])});
