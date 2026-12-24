@@ -43,7 +43,7 @@ const PEOPLE = [
   {id:'portemonnee', name:'', kind:'wallet', map:'thuis', x:4, y:4, when:['loki_geen_geld','!portemonnee'], talk:[
     {do:['* Daar ligt je portemonnee. Gewoon op tafel.','> Natuurlijk.',{set:'portemonnee'},{quest:'Ga terug naar de winkel en koop snoepjes voor Loki', type:'update'}]},
   ]},
-  {id:'voordeur', name:'', kind:'door', map:'dorp', room:'thuis', x:4, y:4, when:['loki_geen_geld','!loki_deur_open'], talk:[
+  {id:'voordeur', name:'', kind:'door', map:'dorp', room:'thuis', x:4, y:4, when:['loki_geen_geld','!loki_deur_open','!portemonnee'], talk:[
     {if:['myrthe_mee'], do:[{as:'myrthe', say:['Kijk eens. Reservesleutel.','* Myrthe doet de deur open.','Volgende keer gewoon je sleutels meenemen, hè.','> Ja ja.']},
       {follow:null},{set:'loki_deur_open'},{quest:'Pak je portemonnee van tafel', type:'update'}]},
     {if:['loki_buiten'], do:['* De deur zit nog steeds dicht.','> Myrthe heeft een reservesleutel.']},
@@ -94,12 +94,12 @@ const PEOPLE = [
       {follow:'myrthe'},{set:'myrthe_mee'},{quest:'Loop met Myrthe naar je huis', type:'update'}]},
     {if:['myrthe_klaar'], do:['Sst, Zeger slaapt bijna.']},
     {do:['* Je begint een discussie met Myrthe over merken gereedschap maar het escaleert in kennis etaleren hoe je het beste poeren kunt storten.',
-      {choice:{id:'myrthe', q:'* Hoe deescaleer je dit klus-kennis-etaleer-debat?', opt:[
+      {choice:{id:'myrthe', q:'* Hoe de-escaleer je dit klus-kennis-etaleer-debat?', opt:[
         {label:'Myrthe foto van Nathan laten zien', beques:3, then:[
           '* Het is een foto van Nathan met een kerstmuts en rode wangetjes.',
           '* Zeger doet een kuchje, maar zelfs dat leidt Myrthe niet af van de liefheid.']},
         {label:'Myrthe foto van Loki laten zien', beques:1, then:[
-          '* Net als je Loki wil laten zien hoest Zeger.',
+          '* Net als je Loki wilt laten zien, hoest Zeger.',
           '* De volle aandacht is er niet bij, helaas.']},
       ]}},
       {set:'myrthe_klaar'}]},
@@ -153,7 +153,7 @@ const PEOPLE = [
   {id:'sofie', name:'Sofie', size:'kid', x:21, y:8, dir:'down', sway:true, look:{face:'peuter',lok:true,eyecol:'#5a6e82',cheeks:'#f08a8a',mondje:true,skin:'#f8d8c0',style:'lang',shirt:'#f29bc0',hair:'#d9b47a',pants:'#7a5ab0'}, talk:[
     {if:['sofie_klaar'], do:['mij. mij.','* Sofie wil alweer geschommeld worden.']},
     {do:['mij. mij.',
-      {choice:{id:'sofie', q:'* Sofie zegt "mij" en wilt duidelijk geschommeld worden. Wat doe je?', opt:[
+      {choice:{id:'sofie', q:'* Sofie zegt "mij" en wil duidelijk geschommeld worden. Wat doe je?', opt:[
         {label:'Je gaat de kleine diva braaf duwen', beques:0, then:[
           {choice:{id:'sofie_meah', q:'* Na drie kwartier wil je stoppen, maar diva Sofie zegt "meah". Wat doe je?', opt:[
             {label:'Je duwt haar nog drie kwartier', beques:4, then:[

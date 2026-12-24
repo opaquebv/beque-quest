@@ -230,7 +230,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 </main>
 <details class="info" hidden><summary>Ontwerp-info</summary><div id="info"></div></details>
 
-<script src="content.js?v=261224111034"></script>
+<script src="content.js?v=261224114817"></script>
 <script>
 {
 /* =========================================================
@@ -393,7 +393,7 @@ const HAIRS=['#2b2018','#6b4a2b','#c9a265','#1e1612','#8a4b2a','#3a2a1e'];
 const lookOf=c=>({shirt:SHIRTS[c%SHIRTS.length],hair:HAIRS[(c*7)%HAIRS.length],pants:'#33354a'});
 let net=null, PL={}, VOTES={}, VOTE=null, ME_INFO=null, UI={mode:'title'};
 const PID = ROLE==='martijn' ? 'martijn' : ME;
-const BUILD='261224111034'; // de live site zet hier een versienummer neer
+const BUILD='261224114817'; // de live site zet hier een versienummer neer
 function checkUpdate(){ // telefoons met een oude versie in de cache laden vanzelf de nieuwste
   if(BUILD==='dev'||!/^https?:/.test(location.protocol))return;
   fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);
@@ -1146,7 +1146,7 @@ const bqWalk=(list,f)=>(list||[]).reduce((s,a)=>a&&a.beques!=null?s+a.beques:a&&
 const MAXB=PEOPLE.reduce((s,p)=>s+p.talk.reduce((t,r)=>t+bqWalk(r.do,Math.max),0),0);   // maximaal haalbaar, uit de scènes berekend
 const MINB=PEOPLE.reduce((s,p)=>s+p.talk.reduce((t,r)=>t+bqWalk(r.do,Math.min),0),0);   // slechtste route als je alles doet
 const goal=()=>S.goalPct==='laag'?MINB-3:S.goalPct==='min'?MINB:S.goalPct?Math.ceil(S.goalPct*MAXB-1e-9):CONFIG.giftAt;
-const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=null&&a.label&&a.beques)out.push(a.label);if(a.choice){const o=a.choice.opt;if(o.some(x=>x.beques||bqKeys(x.then).length))out.push(a.choice.id);o.forEach(x=>bqKeys(x.then,out))}if(a.chase){bqKeys(a.chase.win,out);bqKeys(a.chase.lose,out)}});return out};
+const bqKeys=(list,out=[])=>{(list||[]).forEach(a=>{if(!a)return;if(a.beques!=null&&a.label&&a.beques)out.push(a.label);if(a.choice){const o=a.choice.opt;if(o.some(x=>x.beques||bqKeys(x.then).length))out.push(a.choice.id)}if(a.chase){bqKeys(a.chase.win,out);bqKeys(a.chase.lose,out)}});return out};
 const BQK={};PEOPLE.forEach(p=>{const k=[];p.talk.forEach(r=>bqKeys(r.do,k));if(k.length)BQK[p.id]=k});
 const QST={};PEOPLE.forEach(p=>p.talk.forEach(r=>{const d=r.do||[];if(d.some(a=>a&&a.quest&&a.type==='new'))d.forEach(a=>{if(a&&a.set)(QST[p.id]=QST[p.id]||[]).push(a.set)})}));  // wie een quest geeft
 const owes=p=>(BQK[p.id]&&BQK[p.id].some(k=>!S.log.some(l=>l.id===k)))||(QST[p.id]&&QST[p.id].some(f=>!S.flags[f]));   // nog beques te halen bij deze persoon
