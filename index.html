@@ -121,6 +121,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #end .tot div{background:#fffbea;color:#2a1e12;border-radius:2cqw;padding:.6cqw 3cqw;font-size:3.2cqw;border:.6cqw solid #2a1e12}
 #end .tot div.z{background:#e6f4ff;border-color:#0d3150}
 #end .tot b{display:block;font-size:5.4cqw;line-height:1}
+#end .tot .rk{display:block;font-style:normal;font-weight:700;margin-top:.4cqw;background:#2a1e12;color:#ffd84a;border-radius:1cqw;padding:0 1cqw}
 #end p{margin:0;font-size:3.8cqw;max-width:86cqw}
 #end button{justify-self:center;background:#f4b42c;color:#2a1e12;border:.6cqw solid #2a1e12;border-radius:2cqw;padding:.8cqw 4cqw;font-size:3.6cqw;font-weight:700;min-height:0}
 #lobby{position:absolute;inset:0;background:#10403bee;display:grid;place-content:center;justify-items:center;text-align:center;gap:1.6cqw;padding:3cqw}
@@ -1443,10 +1444,10 @@ async function openGift(){
 function confettiBurst(){for(let i=0;i<140;i++)confetti.push({x:Math.random()*W,y:-Math.random()*80,vx:(Math.random()-.5)*.8,vy:Math.random(),c:['#ffd84a','#e8553f','#8fd0ff','#ff8fb0','#a8e05a'][i%5]})}
 function showEnd(d,btn){
   const e=$('end');
-  e.innerHTML=`<h2>De kist is open!</h2><div class="tot"><div><small></small><b></b>beques</div><div class="z"><small></small><b></b>beques</div></div><p class="v"></p><ol></ol><p class="g"></p>${d.hero&&CONFIG.giftCode?'<p class="code"></p>':''}${btn?'<button id="again">Nog een keer</button>':''}`;
+  e.innerHTML=`<h2>De kist is open!</h2><div class="tot"><div><small></small><b></b>beques${d.rank?'<em class="rk"></em>':''}</div><div class="z"><small></small><b></b>beques</div></div><p class="v"></p><ol></ol><p class="g"></p>${d.hero&&CONFIG.giftCode?'<p class="code"></p>':''}${btn?'<button id="again">Nog een keer</button>':''}`;
   const sm=e.querySelectorAll('small'),bs=e.querySelectorAll('.tot b');
   sm[0].textContent=d.meName;bs[0].textContent=fmt(d.b);sm[1].textContent=d.otherName;bs[1].textContent=d.other==null?'–':fmt(d.other);
-  if(d.other==null)e.querySelector('.tot .z').remove();
+  if(d.other==null)e.querySelector('.tot .z').remove();const rk=e.querySelector('.rk');if(rk)rk.textContent=d.rank;
   e.querySelector('.v').textContent=d.verdict;e.querySelector('.g').textContent=d.hero?CONFIG.giftText:'';const cd=e.querySelector('.code');if(cd)cd.textContent=CONFIG.giftCode;
   if(net&&lbRows().length>1)fillLB(e.querySelector('ol'),8);else e.querySelector('ol').remove();
   e.hidden=false;if(btn)$('again').onclick=()=>reset();
@@ -1458,8 +1459,9 @@ function ending(){
     d={hero:true,meName:H,b:S.b,otherName:'Zaal gem.',other:a,
       verdict:a==null?'':S.b>a?'De beste '+H+' ben jij! Je hebt de hele zaal verslagen.':S.b===a?'Gelijkspel. Jullie zijn allemaal een beetje '+H+'.':'De zaal is gemiddeld een betere '+H+' dan jij... maar het cadeau is toch voor jou.'}}
   else{const m=PL.martijn?+PL.martijn.b||0:null;
-    d={hero:false,meName:ME_INFO?ME_INFO.name:'Jij',b:S.b,otherName:H,other:m,
+    d={hero:false,meName:ME_INFO?ME_INFO.name:'Jij',b:S.b,otherName:'Zaal gem.',other:zaalAvg(),
       verdict:m==null?'':S.b>m?'Jij bent een betere '+H+' dan '+H+' zelf!':S.b===m?'Precies even goed als de echte '+H+'.':'De echte '+H+' blijft de beste '+H+'.'}}
+  if(net){const rs=lbRows(),i=rs.findIndex(r=>r.id===PID);if(rs.length>1&&i>=0)d.rank=(i+1)+'e van '+rs.length}
   showEnd(d,true);mirror({mode:'end',end:d});
 }
 /* ---------- invoer ---------- */
