@@ -127,9 +127,7 @@ const PEOPLE = [
       {set:'nadesh_intro'},{quest:'Ga naar beneden, naar Joris', type:'update', q:'intro'}]},
     {if:['!joris_intro'], do:['Hij is in zijn Duistere Plan Kelder, succes daar']},
     {if:['nadesh_klaar'], do:['Succes met de rest van Hilversum!']},
-    {do:['Viel het mee?',
-      '> Mwa',
-      '* Nadesh maakt het je niet moeilijk en geeft je gewoon 1 beque.',
+    {do:['Ik ben te ziek hiervoor, hier heb je je beque.',
       {set:'nadesh_klaar'},{beques:1, label:'Nadesh maakt het makkelijk'}]},
   ]},
   {id:'joris', name:'Joris', map:'kelder', x:8, y:5, dir:'down', look:{shirt:'#2f5fa8',hair:'#3a2a1e',pants:'#2a2a2a'}, talk:[
