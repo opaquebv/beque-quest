@@ -33,9 +33,9 @@ const CONFIG = {
 const PEOPLE = [
   {id:'loki', name:'Loki', kind:'cat', map:'thuis', x:5, y:3, dir:'down', talk:[
     {if:['loki_klaar'], do:['* Prrrrr... Loki ligt tevreden te spinnen.']},
-    {if:['snoepjes'], do:['* Je schudt met de zak snoepjes.','MIAUW!','* Loki eet alles op in vier seconden.','* Hij kijkt je aan alsof je nog meer verstopt.','* De diva is tevreden. Voor nu.',
+    {if:['snoepjes'], do:['* Je schudt met de zak snoepjes.','MIAUW!','* Loki eet alles op in vier seconden.','* Ze kijkt je aan alsof je nog meer verstopt.','* De diva is tevreden. Voor nu.',
       {set:'loki_klaar'},{quest:'De diva is gevoerd!', type:'done', q:'loki'},{beques:5, label:'Diva Loki gevoerd'}]},
-    {if:['loki_start'], do:['Mrrauw.','* Loki wijst met zijn hele lijf richting de winkel.']},
+    {if:['loki_start'], do:['Mrrauw.','* Loki wijst met haar hele lijf richting de winkel.']},
     {do:['Miauw.','* De diva heeft honger en wil snoepjes.',{set:'loki_start'},{quest:'Ga naar de winkel en haal snoepjes voor Loki', type:'new', q:'loki'}]},
   ]},
   {id:'urinoir', name:'', examine:true, kind:'urinoir', map:'thuis', x:0, y:6, talk:[{do:['* Eindelijk een urinoir thuis. Testosterongehalte van huis: +3']}]},
@@ -52,7 +52,7 @@ const PEOPLE = [
   ]},
   {id:'iris', name:'Iris', map:'thuis', x:2, y:5, dir:'down', look:{style:'lang',schouder:true,grin:true,smile:true,shirt:'#3d6aa8',hair:'#a37a52',brows:'#7a5636',skin:'#f0c4a4',pants:'#3a4a6a'}, talk:[
     {if:['iris_klaar','loki_klaar'], do:['Loki is eindelijk stil. Held van de dag!']},
-    {if:['iris_klaar'], do:['Heb jij Loki al eten gegeven? Hij zit al een uur te zeuren.']},
+    {if:['iris_klaar'], do:['Heb jij Loki al eten gegeven? Ze zit al een uur te zeuren.']},
     {do:['> Hoi Iris! Ik ga vanavond een niche bordspel met vrienden spelen.',
       'Ik heb je al gezegd dat ik vanavond moet werken.',
       '> Oepsie',
