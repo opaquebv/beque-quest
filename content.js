@@ -263,7 +263,7 @@ const PEOPLE = [
     {do:['Pommetje poik!']},
   ]},
   /* Lielie: arm op pootjes. Quest: vind alle examines (alles met examine:true telt mee; engine houdt de teller bij). */
-  {id:'lielie', name:'Lielie', kind:'arm', x:9, y:12, dir:'down', talk:[
+  {id:'lielie', name:'Lielie', kind:'arm', x:21, y:17, dir:'down', talk:[
     {if:['lielie_klaar'], do:['Joris is trots op je. Je hebt echt alles gelezen.']},
     {if:['lielie_alles'], do:['> Ik heb alles gevonden!','Echt alles? Ook de kleine tekstjes?','> Ja, alles.','Joris zal blij zijn.',
       {set:'lielie_klaar'},{quest:'Alle examines gevonden!', type:'done'},{beques:6, label:'Alle examines gevonden'}]},
@@ -271,7 +271,7 @@ const PEOPLE = [
     {do:['Joris heeft hier veel moeite in gestopt.','Je moet wel alle tekstjes lezen.','* Vind alle dingen die je kunt bekijken.',
       {set:'lielie_quest'},{quest:'Vind alle examines', type:'new'}]},
   ]},
-  {id:'stolie', name:'Stolie', kind:'arm', dir:'left', examine:true, x:8, y:12, talk:[{do:['* Is Stolie nou links of rechts?']}]},   // gespiegelde Lielie
+  {id:'stolie', name:'Stolie', kind:'arm', dir:'left', examine:true, x:20, y:17, talk:[{do:['* Is Stolie nou links of rechts?']}]},   // gespiegelde Lielie
   {id:'auto', name:'', examine:true, kind:'spot', at:[[5,5],[6,5]], talk:[{do:['> Wat een ambachtelijke oprit.']}]},   // rode auto op de oprit bij Martijns huis
   // Kelder van Joris: dingen die je kunt bekijken (kind:'spot' = onzichtbaar, at = tegels)
   {id:'wb_jeugd', name:'', examine:true, kind:'spot', map:'kelder', at:[[1,4],[2,4],[3,4]], talk:[
