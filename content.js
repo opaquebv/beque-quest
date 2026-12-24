@@ -222,9 +222,9 @@ const PEOPLE = [
     {if:['snoepjes'], do:['Doe Loki de groeten!']},
     {if:['portemonnee'], do:['Daar ben je weer!','> Nu mét portemonnee.','* Je betaalt 2 euro 50 voor premium diva-snoepjes.',{set:'snoepjes'},{quest:'Geef de snoepjes aan Loki', type:'update'}]},
     {if:['loki_geen_geld'], do:['Ik leg de snoepjes wel even apart, hoor.']},
-    {if:['loki_start'], do:['Hoi! Kattensnoepjes? Dat is dan 2 euro 50.','* Je voelt in je zakken...','* Links: niks. Rechts: een oud bonnetje.','> ...mijn portemonnee ligt nog thuis.',
+    {if:['loki_start'], do:['Welkom in de Soete Inval, wat kan ik voor je doen?','> Kattensnoepjes voor Loki, graag.','Dat is dan 2 euro 50.','* Je voelt in je zakken...','* Links: niks. Rechts: een oud bonnetje.','> ...mijn portemonnee ligt nog thuis.',
       {set:'loki_geen_geld'},{quest:'Haal je portemonnee thuis', type:'update'}]},
-    {do:['Welkom! We hebben alles. Behalve korting.']},
+    {do:['Welkom in de Soete Inval, wat kan ik voor je doen?','* Je kijkt rond. Ze hebben alles. Behalve korting.']},
   ]},
   /* --- Snob-quest --- */
   {id:'snobverkoper', name:'Verkoper', map:'snob', x:7, y:3, dir:'down', look:{shirt:'#1f2a2a',hair:'#1e1612',pants:'#2a2a2a',brows:'#1e1612'}, talk:[
